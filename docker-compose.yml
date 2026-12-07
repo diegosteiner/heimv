@@ -48,7 +48,7 @@ services:
   db:
     image: postgres:18
     volumes:
-      - db_data:/var/lib/postgresql/docker
+      - db_data:/var/lib/postgresql/
     environment:
       POSTGRES_DB: heimv_e2e
       POSTGRES_PASSWORD: postgres
@@ -73,6 +73,4 @@ volumes:
 
 networks:
   selenium_network:
-    driver: bridge
   main_network:
-    driver: bridge
