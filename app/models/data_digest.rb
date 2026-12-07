@@ -96,6 +96,7 @@ class DataDigest < ApplicationRecord
   end
 
   def crunch
+    evaluate_records if record_ids.nil?
     self.data = data_digest_template.crunch(records)
   end
 
