@@ -33,3 +33,17 @@ Capybara.server_host = '0.0.0.0'
 Capybara.app_host = "http://#{ENV.fetch('E2E_TARGET_HOST', nil)}" if ENV['E2E_TARGET_HOST'].present?
 Capybara.default_driver = :"selenium_#{ENV.fetch('SELENIUM_BROWSER', 'chrome')}"
 Capybara.default_max_wait_time = 10
+
+# TODO: See github.com/teamcapybara/capybara/issues/2865
+Capybara::Selenium::Driver::ChromeDriver.prepend(Module.new do
+  private
+
+  def execute_cdp(cmd, params = {})
+    return super unless cmd == 'Storage.clearDataForOrigin' && params[:origin] == '*'
+
+    super('Network.clearBrowserCookies')
+    return unless params[:storageTypes].include?('local_storage')
+
+    super(cmd, { origin: Capybara.current_session.server.base_url, storageTypes: 'local_storage' })
+  end
+end)
