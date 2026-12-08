@@ -17,7 +17,7 @@
 #
 
 class OperatorResponsibility < ApplicationRecord
-  RESPONSIBILITIES = { administration: 0, home_handover: 1, home_return: 2, billing: 3 }.freeze
+  RESPONSIBILITIES = { administration: 0, home_handover: 1, home_return: 2, billing: 3, resident: 4 }.freeze
 
   include RankedModel
   include StoreModel::NestedAttributes

@@ -25,7 +25,7 @@ class MailTemplate < RichTextTemplate
     return nil unless enabled
 
     booking&.notifications&.build(to:, **) do |notification|
-      notification.apply_template(self, context: context.merge(booking:, organisation: booking.organisation))
+      notification.apply_template(self, context: context.merge(to:, booking:, organisation: booking.organisation))
       return if notification.deliver_to.blank? # rubocop:disable Lint/NonLocalExitFromIterator
 
       notification.validate!

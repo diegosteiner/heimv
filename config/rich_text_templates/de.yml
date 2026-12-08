@@ -189,7 +189,7 @@ de:
 
       <ul>
         <li>Unsere Referenz: {{ booking.ref }}</li>
-        <li>Deine Referenz: {{ booking.booking_agent_ref }}</li>
+        <li>Deine Referenz: {{ booking.agent_booking.booking_agent_ref }}</li>
         <li>Lagerhaus: {{booking.home.name}}</li>
         <li>Belegung: {{ booking.begins_at | datetime_format }} bis {{ booking.ends_at | datetime_format }}</li>
         <li>Frist: {{ booking.deadline | datetime_format }}</li>
@@ -245,7 +245,7 @@ de:
 
       <ul>
         <li>Unsere Referenz: {{ booking.ref }}</li>
-        <li>Deine Referenz: {{ booking.booking_agent_ref }}</li>
+        <li>Deine Referenz: {{ booking.agent_booking.booking_agent_ref }}</li>
         <li>Lagerhaus: {{booking.home.name}}</li>
         <li>Belegung: {{ booking.begins_at | datetime_format }} bis {{ booking.ends_at | datetime_format }}</li>
         <li>Frist: {{ booking.deadline | datetime_format }}</li>
@@ -297,7 +297,7 @@ de:
 
       <ul>
         <li>Unsere Referenz: {{ booking.ref }}</li>
-        <li>Deine Referenz: {{ booking.booking_agent_ref }}</li>
+        <li>Deine Referenz: {{ booking.agent_booking.booking_agent_ref }}</li>
         <li>Lagerhaus: {{booking.home.name}}</li>
         <li>Belegung: {{ booking.begins_at | datetime_format }} bis {{ booking.ends_at | datetime_format }}</li>
         <li>Frist: {{ booking.deadline | datetime_format }}</li>
@@ -388,7 +388,7 @@ de:
 
       <ul>
         <li>Unsere Referenz: {{ booking.ref }}</li>
-        <li>Deine Referenz: {{ booking.booking_agent_ref }}</li>
+        <li>Deine Referenz: {{ booking.agent_booking.booking_agent_ref }}</li>
         <li>Lagerhaus: {{booking.home.name}}</li>
         <li>Belegung: {{ booking.begins_at | datetime_format }} bis {{ booking.ends_at | datetime_format }}</li>
         <li>Frist: {{ booking.deadline | datetime_format }}</li>
@@ -451,7 +451,7 @@ de:
 
       <ul>
         <li>Unsere Referenz: {{ booking.ref }}</li>
-        <li>Deine Referenz: {{ booking.booking_agent_ref }}</li>
+        <li>Deine Referenz: {{ booking.agent_booking.booking_agent_ref }}</li>
         <li>Lagerhaus: {{booking.home.name}}</li>
         <li>Belegung: {{ booking.begins_at | datetime_format }} bis {{ booking.ends_at | datetime_format }}</li>
         <li>Frist: {{ booking.deadline | datetime_format }}</li>
@@ -507,7 +507,7 @@ de:
 
       <ul>
         <li>Unsere Referenz: {{ booking.ref }}</li>
-        <li>Deine Referenz: {{ booking.booking_agent_ref }}</li>
+        <li>Deine Referenz: {{ booking.agent_booking.booking_agent_ref }}</li>
         <li>Lagerhaus: {{booking.home.name}}</li>
         <li>Belegung: {{ booking.begins_at | datetime_format }} bis {{ booking.ends_at | datetime_format }}</li>
         <li>Frist: {{ booking.deadline | datetime_format }}</li>
@@ -617,7 +617,7 @@ de:
 
       <ul>
         <li>Unsere Referenz: {{ booking.ref }}</li>
-        <li>Deine Referenz: {{ booking.booking_agent_ref }}</li>
+        <li>Deine Referenz: {{ booking.agent_booking.booking_agent_ref }}</li>
         <li>Lagerhaus: {{booking.home.name}}</li>
         <li>Belegung: {{ booking.begins_at | datetime_format }} bis {{ booking.ends_at | datetime_format }}</li>
         <li>Frist: {{ booking.deadline | datetime_format }}</li>

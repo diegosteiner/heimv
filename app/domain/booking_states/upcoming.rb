@@ -14,7 +14,7 @@ module BookingStates
     end
 
     def roles
-      %i[home_handover home_return]
+      %i[home_handover home_return resident]
     end
 
     after_transition do |booking|
@@ -24,7 +24,7 @@ module BookingStates
     after_transition do |booking|
       booking.deadline&.clear!
       MailTemplate.use(:upcoming_notification, booking, to: :tenant, &:autodeliver!)
-      Notification.dedup(booking, to: %i[home_handover home_return]) do |to|
+      Notification.dedup(booking, to: %i[home_handover home_return resident]) do |to|
         MailTemplate.use(:operator_upcoming_notification, booking, to:, &:autodeliver!)
       end
     end

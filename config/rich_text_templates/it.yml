@@ -111,7 +111,7 @@ it:
 
       <ul>
         <li>Il nostro riferimento: {{ booking.ref }}</li>
-        <li>Il vostro riferimento: {{ booking.booking_agent_ref }}</li>
+        <li>Il vostro riferimento: {{ booking.agent_booking.booking_agent_ref }}</li>
         <li>Casa: {{booking.home.name}}</li>
         <li>Prenotazione: {{ booking.begins_at | datetime_format }} a {{ booking.ends_at | datetime_format }}</li>
       </ul>
@@ -177,7 +177,7 @@ it:
 
       <ul>
         <li>Il nostro riferimento: {{ booking.ref }}</li>
-        <li>Il vostro riferimento: {{ booking.booking_agent_ref }}</li>
+        <li>Il vostro riferimento: {{ booking.agent_booking.booking_agent_ref }}</li>
         <li>Casa: {{booking.home.name}}</li>
         <li>Prenotazione: da {{ booking.begins_at | datetime_format }} a {{ booking.ends_at | datetime_format }}</li>
         <li><a href="{{booking.links.edit}}">{{booking.links.edit}}</a></li>

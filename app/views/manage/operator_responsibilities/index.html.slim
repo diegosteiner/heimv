@@ -13,6 +13,12 @@
               = f.collection_select :operator_id, @operators, :id, :name, \
                 { label: OperatorResponsibility.human_enum(:responsibility, responsibility.responsibility), include_blank: true }, \
                 { data: { submit: 'change' } }
+                
+          .form-actions.pt-4.mt-3
+            - unless @booking.new_record?
+              =<> link_to t(:back), manage_booking_path(@booking), class: 'btn btn-default'
+
+    
 
 - else
   h1.mt-0= OperatorResponsibility.model_name.human(count: 2)

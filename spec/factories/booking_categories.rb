@@ -7,7 +7,7 @@
 #  id               :bigint           not null, primary key
 #  description_i18n :jsonb            not null
 #  discarded_at     :datetime
-#  key              :string
+#  key              :string           not null
 #  ordinal          :integer
 #  title_i18n       :jsonb            not null
 #  created_at       :datetime         not null
