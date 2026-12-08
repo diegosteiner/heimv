@@ -7,7 +7,7 @@
 #  id               :bigint           not null, primary key
 #  description_i18n :jsonb            not null
 #  discarded_at     :datetime
-#  key              :string
+#  key              :string           not null
 #  ordinal          :integer
 #  title_i18n       :jsonb            not null
 #  created_at       :datetime         not null
@@ -30,5 +30,5 @@ class BookingCategory < ApplicationRecord
 
   delegate :to_s, to: :title
 
-  validates :key, length: { minimum: 3, maximum: 50 }, uniqueness: { scope: :organisation_id }, allow_blank: true
+  validates :key, length: { minimum: 3, maximum: 50 }, uniqueness: { scope: :organisation_id }
 end

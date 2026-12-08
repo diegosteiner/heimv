@@ -26,9 +26,7 @@ env:
   COMPOSE_FILE: docker-compose.ci.yml
   TARGET_IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
   TEST_IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}-test
-  BUILD_ARTIFACT: ci-images-${{ github.sha }}
-  BUILDKIT_CACHE_SCOPE_REF: e2e-ci-
-  BUILDKIT_CACHE_SCOPE_DEFAULT: e2e-ci-${{ github.event.repository.default_branch }}
+  IMAGES_ARTIFACT: e2e-images-${{ github.sha }}
 
 jobs:
   build:
@@ -78,10 +76,11 @@ jobs:
       - name: upload image bundle
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.BUILD_ARTIFACT }}
+          name: ${{ env.IMAGES_ARTIFACT }}
           path: ci-images.tar.zst
           retention-days: 1
           compression-level: 0
+
   test:
     runs-on: ubuntu-latest
     needs: build
@@ -94,7 +93,7 @@ jobs:
       - name: download image bundle
         uses: actions/download-artifact@v5
         with:
-          name: ${{ env.BUILD_ARTIFACT }}
+          name: ${{ env.IMAGES_ARTIFACT }}
 
       - name: load and retag for local use
         run: |
@@ -133,7 +132,7 @@ jobs:
       - name: download image bundle
         uses: actions/download-artifact@v5
         with:
-          name: ${{ env.BUILD_ARTIFACT }}
+          name: ${{ env.IMAGES_ARTIFACT }}
 
       - name: pull images
         run: |
@@ -196,7 +195,7 @@ jobs:
       - name: download image bundle
         uses: actions/download-artifact@v5
         with:
-          name: ${{ env.BUILD_ARTIFACT }}
+          name: ${{ env.IMAGES_ARTIFACT }}
 
 
       - name: push image

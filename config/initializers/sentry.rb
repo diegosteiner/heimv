@@ -18,4 +18,7 @@ Sentry.init do |config|
     ActionDispatch::Http::Parameters::ParseError
     CanCan::AccessDenied
   ]
+  config.on_error = lambda { |_event, hint|
+    Rails.logger.error("Sentry error handler triggered: #{hint[:exception]&.class}")
+  }
 end

@@ -1253,6 +1253,9 @@ fr:
       month: Mois
       second: Seconde
       year: Année
+    relative:
+      future:
+      past:
   destroy: Supprimer
   destroy_record: Supprimer %{model_name}
   devise:

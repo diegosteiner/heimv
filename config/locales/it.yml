@@ -1248,6 +1248,9 @@ it:
       month: Mese
       second: Secondi
       year: Anno
+    relative:
+      future:
+      past:
   destroy: Cancellare
   destroy_record: Cancellare %{model_name}
   devise:
