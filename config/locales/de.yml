@@ -1262,6 +1262,9 @@ de:
       month: Monat
       second: Sekunde
       year: Jahr
+    relative:
+      future: Zukunft
+      past: Vergangenheit
   destroy: Löschen
   destroy_record: "%{model_name} löschen"
   devise:

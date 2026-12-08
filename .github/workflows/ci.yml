@@ -24,8 +24,8 @@ concurrency:
 env:
   COMPOSE_PROJECT_NAME: heimv
   COMPOSE_FILE: docker-compose.ci.yml
-  TARGET_IMAGE: ${{ github.repository }}:${{ github.sha }}
-  TEST_IMAGE: ${{ github.repository }}:${{ github.sha }}-test
+  TARGET_IMAGE: heimv-e2e_target:${{ github.sha }}
+  TEST_IMAGE: heimv-e2e_test:${{ github.sha }}
   IMAGES_ARTIFACT: e2e-images-${{ github.sha }}
 
 jobs:
@@ -137,8 +137,6 @@ jobs:
       - name: pull images
         run: |
           zstd -dc e2e-images.tar.zst | docker load
-          docker pull $TEST_IMAGE
-          docker pull $TARGET_IMAGE
           docker tag $TEST_IMAGE heimv-e2e_test:latest
           docker tag $TARGET_IMAGE heimv-e2e_target:latest
 
