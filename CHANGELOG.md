@@ -1,6 +1,14 @@
 # Changelog
 
-## 26.11.1
+## 26.12.1
+
+Released 08.12.2026
+
+- Feature: Add new responsibility «residents» for local groups
+- Fix: Require key for all booking categories
+- Fix: Backoff gracefully after smtp or glitchtip errors
+
+## 26.11.2
 
 Released 19.11.2026
 
