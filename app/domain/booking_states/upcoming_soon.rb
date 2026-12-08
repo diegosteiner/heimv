@@ -10,7 +10,7 @@ module BookingStates
     end
 
     def roles
-      %i[home_handover home_return]
+      %i[administration home_handover home_return resident]
     end
 
     def self.to_sym
@@ -19,7 +19,7 @@ module BookingStates
 
     after_transition do |booking|
       booking.conflict_type_occupied! if occupied_booking_state?(booking)
-      Notification.dedup(booking, to: %i[administration home_handover home_return]) do |to|
+      Notification.dedup(booking, to: %i[administration home_handover home_return resident]) do |to|
         MailTemplate.use(:operator_upcoming_soon_notification, booking, to:, &:autodeliver!)
       end
       MailTemplate.use(:upcoming_soon_notification, booking, to: :tenant, &:autodeliver!)

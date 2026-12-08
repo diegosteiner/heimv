@@ -677,6 +677,7 @@ de:
           booking_agent: Vermittler
           home_handover: Funktionär Hausübergabe
           home_return: Funktionär Hausrücknahme
+          resident: Beheimatete Gruppe
           tenant: Mieter
       occupancy:
         conflict_type:
@@ -693,6 +694,7 @@ de:
           billing: Verrechnung
           home_handover: Hausübergabe
           home_return: Hausrücknahme
+          resident: Beheimatete Gruppe
       organisation_user:
         role:
           admin: Admin

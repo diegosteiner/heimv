@@ -88,7 +88,7 @@ describe Booking do
 
     it do
       expect(Booking::ROLES).to match_array(%i[organisation tenant booking_agent administration
-                                               home_handover home_return billing])
+                                               home_handover home_return billing resident])
     end
 
     context 'with agent_booking' do
