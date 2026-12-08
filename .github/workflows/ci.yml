@@ -24,8 +24,8 @@ concurrency:
 env:
   COMPOSE_PROJECT_NAME: heimv
   COMPOSE_FILE: docker-compose.ci.yml
-  TARGET_IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
-  TEST_IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}-test
+  TARGET_IMAGE: ${{ github.repository }}:${{ github.sha }}
+  TEST_IMAGE: ${{ github.repository }}:${{ github.sha }}-test
   IMAGES_ARTIFACT: e2e-images-${{ github.sha }}
 
 jobs:
@@ -71,13 +71,13 @@ jobs:
 
       - name: pack images for handover
         run: |
-          docker save $TEST_IMAGE $TARGET_IMAGE | zstd -T0 -3 -o ci-images.tar.zst
+          docker save $TEST_IMAGE $TARGET_IMAGE | zstd -T0 -3 -o e2e-images.tar.zst
 
       - name: upload image bundle
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.IMAGES_ARTIFACT }}
-          path: ci-images.tar.zst
+          path: e2e-images.tar.zst
           retention-days: 1
           compression-level: 0
 
@@ -97,7 +97,7 @@ jobs:
 
       - name: load and retag for local use
         run: |
-          zstd -dc ci-images.tar.zst | docker load
+          zstd -dc e2e-images.tar.zst | docker load
           docker tag $TEST_IMAGE heimv-e2e_test:latest
           docker tag $TARGET_IMAGE heimv-e2e_target:latest
 
@@ -136,7 +136,7 @@ jobs:
 
       - name: pull images
         run: |
-          zstd -dc ci-images.tar.zst | docker load
+          zstd -dc e2e-images.tar.zst | docker load
           docker pull $TEST_IMAGE
           docker pull $TARGET_IMAGE
           docker tag $TEST_IMAGE heimv-e2e_test:latest
@@ -197,10 +197,9 @@ jobs:
         with:
           name: ${{ env.IMAGES_ARTIFACT }}
 
-
       - name: push image
         run: |
-          zstd -dc ci-images.tar.zst | docker load
+          zstd -dc e2e-images.tar.zst | docker load
           docker tag $TARGET_IMAGE ghcr.io/${{ github.repository }}:${{ github.ref_name }}
           docker push ghcr.io/${{ github.repository }}:${{ github.ref_name }}
       - name: summary
@@ -213,18 +212,3 @@ jobs:
             fi
           } >> $GITHUB_STEP_SUMMARY
   
-  cleanup:
-    runs-on: ubuntu-latest
-    if: always()
-    needs: [build, e2e, release]
-    permissions:
-      packages: write
-    steps:
-      - name: Delete old untagged images
-        uses: vlaurin/action-ghcr-prune@v0.6.0
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          user: ${{ github.repository_owner }}
-          container: ${{ github.event.repository.name }}
-          keep-last: 5
-          untagged-only: true
