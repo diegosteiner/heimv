@@ -1,0 +1,2 @@
+= render 'layouts/searchbar', url: manage_rich_text_templates_path, name: 'filter[q]', value: params.dig(:filter, :q).presence, \
+                              placeholder: RichTextTemplate.model_name.human(count: :other)

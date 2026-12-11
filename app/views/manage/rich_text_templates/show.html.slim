@@ -1,3 +1,5 @@
+- content_for :searchbar do 
+  = render 'searchbar'
 
 h3.mb-4= t(:description, scope: [:rich_text_templates, @rich_text_template.key], default: @rich_text_template.title)
 .text-muted= @rich_text_template.key

@@ -5,6 +5,7 @@
 Released 08.12.2026
 
 - Feature: Add new responsibility «residents» for local groups
+- Feature: Search rich text templates by content
 - Fix: Require key for all booking categories
 - Fix: Backoff gracefully after smtp or glitchtip errors
 
