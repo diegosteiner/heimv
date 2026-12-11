@@ -1,3 +1,6 @@
+- content_for :searchbar do 
+  = render 'searchbar'
+
 h1.mt-0.mb-1= RichTextTemplate.model_name.human(count: 2)
 
 - if @missing_templates.any?

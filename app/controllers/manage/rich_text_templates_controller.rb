@@ -4,13 +4,17 @@ module Manage
   class RichTextTemplatesController < BaseController
     load_and_authorize_resource :rich_text_template
     respond_to :json
+    before_action :set_filter, only: :index
     helper_method :rich_text_templates_by_booking_action, :rich_text_templates_by_booking_state,
                   :rich_text_templates_by_rest, :rich_text_templates_by_document
 
     def index
+      rich_text_template_service = RichTextTemplateService.new(current_organisation)
+      @filter.rich_text_template_service = rich_text_template_service
       @rich_text_templates = @rich_text_templates.ordered.where(organisation: current_organisation)
-      @rich_text_templates = @rich_text_templates.where(key: params[:key]) if params[:key]
-      @missing_templates = RichTextTemplateService.new(current_organisation).missing_templates
+      @rich_text_templates = @filter.apply(@rich_text_templates) if @filter.any?
+
+      @missing_templates = rich_text_template_service.missing_templates
     end
 
     def show
@@ -49,6 +53,10 @@ module Manage
     end
 
     private
+
+    def set_filter
+      @filter ||= RichTextTemplate::Filter.new(params[:filter]&.permit(:q, :key, :active).to_h) # rubocop:disable Naming/MemoizedInstanceVariableName
+    end
 
     def rich_text_template_params
       RichTextTemplateParams.new(params.require(:rich_text_template)).permitted

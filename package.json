@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "@babel/core": "8.1.5",
-    "@babel/plugin-transform-runtime": "8.1.5",
+    "@babel/plugin-transform-runtime": "8.1.6",
     "@babel/preset-env": "8.1.5",
     "@babel/preset-react": "^8.0.1",
     "@babel/preset-typescript": "^8.0.1",
