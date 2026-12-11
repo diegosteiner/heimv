@@ -426,6 +426,8 @@ GEM
     raabro (1.5.0)
     racc (1.8.1)
     rack (3.2.9)
+    rack-attack (6.8.0)
+      rack (>= 1.0, < 4)
     rack-mini-profiler (5.0.0)
       rack (>= 1.2.0)
     rack-proxy (2.0.2)
@@ -716,6 +718,7 @@ DEPENDENCIES
   pry-rails
   pry-rescue
   puma
+  rack-attack
   rack-mini-profiler
   rails (~> 8.1.0)
   rails-i18n

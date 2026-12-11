@@ -10,6 +10,12 @@ Rails.application.routes.draw do
   get 'changelog', to: 'public/pages#changelog'
 
   scope '(:org)' do
+    namespace :api, defaults: { format: :json }, constraints: { format: :json } do
+      namespace :v1 do
+        resources :agent_bookings, except: %i[destroy]
+      end
+    end
+
     namespace :manage do
       root to: 'bookings#calendar'
       get 'dashboard', to: 'dashboard#index'
@@ -76,7 +82,7 @@ Rails.application.routes.draw do
     scope module: :public do
       resource :organisation, only: :show
       get 'designated_documents/:designation', to: 'designated_documents#show', as: :public_designated_document
-      resources :agent_bookings, except: %i[destroy], as: :public_agent_bookings
+      resources :agent_bookings, except: %i[destroy], as: :public_agent_bookings, constraints: { format: :html }
       resources :bookings, except: :destroy, as: :public_bookings do
         get :confirm, on: :member
         scope module: :bookings do

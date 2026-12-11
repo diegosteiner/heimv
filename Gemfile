@@ -44,6 +44,7 @@ gem 'prawn', '~> 2.4.0' # https://github.com/prawnpdf/prawn/issues/1346
 gem 'prawn-markup'
 gem 'prawn-table'
 gem 'puma'
+gem 'rack-attack'
 gem 'rack-mini-profiler'
 gem 'rails', '~> 8.1.0'
 gem 'rails-i18n'

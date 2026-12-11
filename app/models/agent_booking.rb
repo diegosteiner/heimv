@@ -13,6 +13,7 @@
 #  tenant_email       :string
 #  tenant_infos       :text
 #  token              :string
+#  via                :integer          default("html")
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  booking_agent_id   :bigint           not null
@@ -25,6 +26,8 @@ class AgentBooking < ApplicationRecord
   belongs_to :booking, inverse_of: :agent_booking, autosave: true, touch: true
   belongs_to :organisation
 
+  enum :via, { html: 0, json: 1 }, prefix: true
+
   has_secure_token :token, length: 48
 
   normalizes :tenant_email, with: ->(email) { email.presence && EmailAddress.normal(email) }
@@ -35,6 +38,7 @@ class AgentBooking < ApplicationRecord
   after_validation do
     %w[booking.email booking.tenant.email booking.home].each { |error| errors.delete(error) }
   end
+  after_update :agent_booking_update_callback
 
   validates :tenant_email, presence: true, if: :committed_request
   validates :booking_agent_code, presence: true
@@ -79,5 +83,11 @@ class AgentBooking < ApplicationRecord
 
   def booking_agent
     super || self.booking_agent = organisation.booking_agents.find_by(code: booking_agent_code)
+  end
+
+  private
+
+  def agent_booking_update_callback
+    AgentBookingCallbackJob.perform_later(id) if booking_agent.webhook_url.present? && via_json?
   end
 end

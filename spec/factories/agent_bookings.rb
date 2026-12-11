@@ -13,6 +13,7 @@
 #  tenant_email       :string
 #  tenant_infos       :text
 #  token              :string
+#  via                :integer          default("html")
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #  booking_agent_id   :bigint           not null

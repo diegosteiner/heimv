@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_163427) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_125751) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -59,6 +59,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_163427) do
     t.bigint "booking_agent_id", null: false
     t.string "token"
     t.text "tenant_infos"
+    t.integer "via", default: 0
     t.index ["booking_agent_id"], name: "index_agent_bookings_on_booking_agent_id"
     t.index ["booking_id"], name: "index_agent_bookings_on_booking_id"
     t.index ["organisation_id"], name: "index_agent_bookings_on_organisation_id"
@@ -92,6 +93,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_163427) do
     t.datetime "updated_at", precision: nil, null: false
     t.bigint "organisation_id", null: false
     t.integer "request_deadline_minutes", default: 14400
+    t.string "wehbook_url"
     t.index ["code", "organisation_id"], name: "index_booking_agents_on_code_and_organisation_id", unique: true
     t.index ["organisation_id"], name: "index_booking_agents_on_organisation_id"
   end
