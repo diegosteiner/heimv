@@ -18,7 +18,6 @@ Sentry.init do |config|
     ActionDispatch::Http::Parameters::ParseError
     CanCan::AccessDenied
   ]
-  config.on_error = lambda { |_event, hint|
-    Rails.logger.error("Sentry error handler triggered: #{hint[:exception]&.class}")
-  }
+  # config.transport.timeout = 2          # read/write timeout (default 2)
+  config.transport.open_timeout = 5
 end
