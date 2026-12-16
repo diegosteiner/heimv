@@ -1,0 +1,40 @@
+sequenceDiagram
+    participant agent as Vermittler Plattform
+    participant heimv as HeimV
+
+    Note over agent,heimv: Input: { agent_booking: {...}, booking_action? }
+    Note over agent,heimv: agent_booking: begins_at, ends_at, occupiable_ids,<br/>booking_agent_code, booking_agent_ref, tenant_email, tenant_infos,<br/>approximate_headcount, booking_category_id, remarks
+
+    agent->>heimv: POST /:organisation/api/v1/agent_bookings
+    alt Anfrage erstellt
+      heimv-->>agent: 201 AgentBooking + token
+    else Ungültige Anfrage oder Vermittlercode
+      heimv-->>agent: 403, 422
+    else Zeitraum belegt
+      heimv-->>agent: 409
+    else Zu viele offene Anfragen
+      heimv-->>agent: 429
+    end
+
+    agent->>heimv: PATCH /:organisation/api/v1/agent_bookings/:token
+    Note over agent,heimv: agent_booking darf Teilfelder enthalten;<br/>booking_action: commit_booking_agent_request | cancel
+    alt Anfrage aktualisiert
+      heimv-->>agent: 200 AgentBooking
+    else Token unbekannt
+      heimv-->>agent: 404
+    else Ungültige Anfrage oder Aktion
+      heimv-->>agent: 403, 422
+    else Zeitraum belegt
+      heimv-->>agent: 409
+    else Zu viele offene Anfragen
+      heimv-->>agent: 429
+    end
+
+    Note over agent,heimv: booking_state: open_request | declined_request | expired_request |<br/>cancelled_request | booking_agent_request | awaiting_tenant
+    heimv->>agent: POST Callback mit AgentBookingEvent
+    Note left of agent: event_id, occurred_at, booking_state, agent_booking
+    alt Callback angenommen
+      agent-->>heimv: 2XX
+    else Callback wird wiederholt
+      heimv-->>agent: erneut mit gleicher event_id
+    end

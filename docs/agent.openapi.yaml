@@ -1,0 +1,341 @@
+openapi: 3.1.0
+info:
+  title: HeimV Agent Booking API
+  version: 1.0.0
+  description: Goal contract for agent booking requests and status callbacks.
+
+paths:
+  /{organisation}/api/v1/agent_bookings:
+    parameters:
+      - $ref: '#/components/parameters/Organisation'
+    post:
+      operationId: createAgentBooking
+      summary: Submit an agent booking request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentBookingCreateRequest'
+      responses:
+        '201':
+          description: Booking request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentBooking'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /{organisation}/api/v1/agent_bookings/{token}:
+    parameters:
+      - $ref: '#/components/parameters/Organisation'
+      - $ref: '#/components/parameters/AgentBookingToken'
+    patch:
+      operationId: updateAgentBooking
+      summary: Update or commit an agent booking request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentBookingRequest'
+      responses:
+        '200':
+          description: Booking request updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentBooking'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+webhooks:
+  agentBookingUpdated:
+    post:
+      operationId: receiveAgentBookingUpdate
+      summary: Receive an agent booking status update
+      description: |
+        HeimV posts this payload to the configured callback URL with at-least-once delivery.
+        Any 2XX response acknowledges the event. Retries may reuse the same event_id, and
+        events may arrive out of order; receivers must deduplicate by event_id.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentBookingEvent'
+      responses:
+        '2XX':
+          description: Callback accepted
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+
+components:
+  parameters:
+    Organisation:
+      name: organisation
+      in: path
+      required: true
+      description: Organisation slug.
+      schema:
+        type: string
+      example: organisation_xyz
+    AgentBookingToken:
+      name: token
+      in: path
+      required: true
+      description: Secret token returned with the agent booking.
+      schema:
+        type: string
+  schemas:
+    AgentBookingInput:
+      type: object
+      properties:
+        begins_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        occupiable_ids:
+          type: array
+          items:
+            type: integer
+          uniqueItems: true
+        booking_agent_code:
+          type: string
+        approximate_headcount:
+          type: integer
+          minimum: 0
+        booking_agent_ref:
+          type: string
+        tenant_email:
+          type: string
+          format: email
+        tenant_infos:
+          type: string
+        booking_category_id:
+          type: integer
+        remarks:
+          type: string
+        committed_request:
+          type: boolean
+      additionalProperties: false
+    AgentBookingCreate:
+      allOf:
+        - $ref: '#/components/schemas/AgentBookingInput'
+        - type: object
+          required:
+            - booking_agent_code
+            - begins_at
+            - ends_at
+    AgentBookingRequest:
+      type: object
+      required:
+        - agent_booking
+      properties:
+        agent_booking:
+          $ref: '#/components/schemas/AgentBookingInput'
+        booking_action:
+          $ref: '#/components/schemas/BookingAction'
+      additionalProperties: false
+    AgentBookingCreateRequest:
+      allOf:
+        - $ref: '#/components/schemas/AgentBookingRequest'
+        - type: object
+          properties:
+            agent_booking:
+              $ref: '#/components/schemas/AgentBookingCreate'
+    BookingAction:
+      type: string
+      enum:
+        - commit_booking_agent_request
+        - cancel
+    BookingState:
+      type: string
+      enum:
+        - open_request
+        - declined_request
+        - expired_request
+        - cancelled_request
+        - booking_agent_request
+        - awaiting_tenant
+    ErrorCode:
+      type: string
+      enum:
+        - bad_request
+        - forbidden
+        - not_found
+        - conflict
+        - unprocessable_content
+        - too_many_open_requests
+    AgentBooking:
+      type: object
+      required:
+        - token
+        - created_at
+        - updated_at
+        - booking_agent_id
+        - begins_at
+        - ends_at
+        - booking_state
+      properties:
+        accepted_request:
+          type: boolean
+        booking_agent_code:
+          type: string
+        booking_agent_ref:
+          type: string
+        committed_request:
+          type: boolean
+        remarks:
+          type: string
+        tenant_email:
+          type: string
+          format: email
+        tenant_infos:
+          type: string
+        token:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        booking_agent_id:
+          type: integer
+        begins_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        approximate_headcount:
+          type: integer
+          minimum: 0
+        occupiable_ids:
+          type: array
+          items:
+            type: integer
+          uniqueItems: true
+        booking_category_id:
+          type: integer
+        deadline:
+          type: string
+          format: date-time
+        booking_state:
+          $ref: '#/components/schemas/BookingState'
+      additionalProperties: false
+    AgentBookingEvent:
+      type: object
+      required:
+        - event_id
+        - occurred_at
+        - booking_state
+        - agent_booking
+      properties:
+        event_id:
+          type: string
+          format: uuid
+          description: Stable identifier used to deduplicate repeated callback deliveries.
+        occurred_at:
+          type: string
+          format: date-time
+          description: Time at which the booking state event occurred.
+        booking_state:
+          $ref: '#/components/schemas/BookingState'
+        agent_booking:
+          $ref: '#/components/schemas/AgentBooking'
+      additionalProperties: false
+    Error:
+      type: object
+      required:
+        - code
+        - error
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        error:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      additionalProperties: false
+  responses:
+    BadRequest:
+      description: Malformed JSON request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: bad_request
+            error: Invalid request
+    Forbidden:
+      description: Invalid booking agent code or action.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: forbidden
+            error: Forbidden
+    NotFound:
+      description: Booking request or organisation not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: not_found
+            error: Not found
+    Conflict:
+      description: Requested period is no longer available.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: conflict
+            error: Requested period is no longer available
+    UnprocessableContent:
+      description: Request is invalid or incomplete.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: unprocessable_content
+            error: Invalid request
+    TooManyRequests:
+      description: Booking agent already has too many open requests.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: too_many_open_requests
+            error: Too many open requests
