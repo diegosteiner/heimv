@@ -66,7 +66,7 @@ paths:
         '422':
           $ref: '#/components/responses/UnprocessableContent'
         '429':
-          $ref: '#/components/responses/TooManyRequests'
+          $ref: '#/components/responses/RateLimited'
 
 webhooks:
   agentBookingUpdated:
@@ -188,6 +188,7 @@ components:
         - conflict
         - unprocessable_content
         - too_many_open_requests
+        - rate_limited
     AgentBooking:
       type: object
       required:
@@ -283,6 +284,10 @@ components:
             type: array
             items:
               type: string
+        retry_after:
+          type: integer
+          minimum: 0
+          description: Seconds before the client may retry a throttled request.
       additionalProperties: false
   responses:
     BadRequest:
@@ -331,11 +336,41 @@ components:
             code: unprocessable_content
             error: Invalid request
     TooManyRequests:
-      description: Booking agent already has too many open requests.
+      description: Booking agent already has too many open requests, or the client was throttled.
+      headers:
+        Retry-After:
+          description: Seconds until the next API request may be attempted. Present for rate limiting.
+          schema:
+            type: integer
+            minimum: 0
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            open_requests:
+              value:
+                code: too_many_open_requests
+                error: Too many open requests
+            rate_limited:
+              value:
+                code: rate_limited
+                error: Too many requests
+                retry_after: 60
+    RateLimited:
+      description: Client exceeded the API request rate limit.
+      headers:
+        Retry-After:
+          description: Seconds until the next API request may be attempted.
+          required: true
+          schema:
+            type: integer
+            minimum: 0
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
           example:
-            code: too_many_open_requests
-            error: Too many open requests
+            code: rate_limited
+            error: Too many requests
+            retry_after: 60
