@@ -16,7 +16,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AgentBookingCreateRequest'
+              $ref: '#/components/schemas/AgentBookingCreate'
       responses:
         '201':
           description: Booking request created
@@ -41,13 +41,13 @@ paths:
       - $ref: '#/components/parameters/AgentBookingToken'
     patch:
       operationId: updateAgentBooking
-      summary: Update or commit an agent booking request
+      summary: Update an agent booking request
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AgentBookingRequest'
+              $ref: '#/components/schemas/AgentBookingInput'
       responses:
         '200':
           description: Booking request updated
@@ -63,6 +63,30 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableContent'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /{organisation}/api/v1/agent_bookings/{token}/actions/{action_id}:
+    parameters:
+      - $ref: '#/components/parameters/Organisation'
+      - $ref: '#/components/parameters/AgentBookingToken'
+      - $ref: '#/components/parameters/BookingActionId'
+    post:
+      operationId: invokeAgentBookingAction
+      summary: Invoke an action for an agent booking request
+      responses:
+        '200':
+          description: Action invoked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentBooking'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/UnprocessableContent'
         '429':
@@ -106,6 +130,13 @@ components:
       description: Secret token returned with the agent booking.
       schema:
         type: string
+    BookingActionId:
+      name: action_id
+      in: path
+      required: true
+      description: Booking action to invoke.
+      schema:
+        $ref: '#/components/schemas/BookingAction'
   schemas:
     AgentBookingInput:
       type: object
@@ -148,23 +179,6 @@ components:
             - booking_agent_code
             - begins_at
             - ends_at
-    AgentBookingRequest:
-      type: object
-      required:
-        - agent_booking
-      properties:
-        agent_booking:
-          $ref: '#/components/schemas/AgentBookingInput'
-        booking_action:
-          $ref: '#/components/schemas/BookingAction'
-      additionalProperties: false
-    AgentBookingCreateRequest:
-      allOf:
-        - $ref: '#/components/schemas/AgentBookingRequest'
-        - type: object
-          properties:
-            agent_booking:
-              $ref: '#/components/schemas/AgentBookingCreate'
     BookingAction:
       type: string
       enum:
@@ -199,6 +213,7 @@ components:
         - begins_at
         - ends_at
         - booking_state
+        - links
       properties:
         accepted_request:
           type: boolean
@@ -246,6 +261,32 @@ components:
           format: date-time
         booking_state:
           $ref: '#/components/schemas/BookingState'
+        links:
+          $ref: '#/components/schemas/AgentBookingLinks'
+      additionalProperties: false
+    AgentBookingLinks:
+      type: object
+      required:
+        - update
+        - commit
+        - cancel
+      properties:
+        update:
+          type: string
+          format: uri
+          description: Agent booking update URL.
+        commit:
+          type:
+            - string
+            - 'null'
+          format: uri
+          description: Commit-action URL, or null when the action cannot currently be invoked.
+        cancel:
+          type:
+            - string
+            - 'null'
+          format: uri
+          description: Cancel-action URL, or null when the action cannot currently be invoked.
       additionalProperties: false
     AgentBookingEvent:
       type: object

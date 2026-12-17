@@ -2,8 +2,7 @@ sequenceDiagram
     participant agent as Vermittler Plattform
     participant heimv as HeimV
 
-    Note over agent,heimv: Input: { agent_booking: {...}, booking_action? }
-    Note over agent,heimv: agent_booking: begins_at, ends_at, occupiable_ids,<br/>booking_agent_code, booking_agent_ref, tenant_email, tenant_infos,<br/>approximate_headcount, booking_category_id, remarks
+    Note over agent,heimv: Direkter Input: begins_at, ends_at, occupiable_ids,<br/>booking_agent_code, booking_agent_ref, tenant_email, tenant_infos,<br/>approximate_headcount, booking_category_id, remarks
 
     agent->>heimv: POST /:organisation/api/v1/agent_bookings
     alt Anfrage erstellt
@@ -17,16 +16,29 @@ sequenceDiagram
     end
 
     agent->>heimv: PATCH /:organisation/api/v1/agent_bookings/:token
-    Note over agent,heimv: agent_booking darf Teilfelder enthalten;<br/>booking_action: commit_booking_agent_request | cancel
+    Note over agent,heimv: Teilweise Aktualisierung mit den gleichen Feldern
     alt Anfrage aktualisiert
       heimv-->>agent: 200 AgentBooking
     else Token unbekannt
       heimv-->>agent: 404
-    else Ungültige Anfrage oder Aktion
+    else Ungültige Anfrage
       heimv-->>agent: 403, 422
     else Zeitraum belegt
       heimv-->>agent: 409
     else Limit überschritten
+      heimv-->>agent: 429
+    end
+
+    agent->>heimv: POST /:organisation/api/v1/agent_bookings/:token/actions/:action_id
+    Note over agent,heimv: action_id: commit_booking_agent_request | cancel
+    Note over agent,heimv: AgentBooking.links: update, commit?, cancel?<br/>commit/cancel ist null, wenn die Aktion nicht aufrufbar ist
+    alt Aktion ausgeführt
+      heimv-->>agent: 200 AgentBooking
+    else Token nicht gefunden
+      heimv-->>agent: 404
+    else Aktion ungültig oder nicht erlaubt
+      heimv-->>agent: 403, 422
+    else Rate-Limit überschritten
       heimv-->>agent: 429
     end
 
