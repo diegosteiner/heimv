@@ -29,6 +29,7 @@ class Booking
 
     before_save :serialize_booking
     after_create :update_booking_state_cache
+    after_create_commit :enqueue_agent_booking_callback
     after_destroy :update_most_recent, if: :most_recent?
 
     def self.initial_for(booking, state)
@@ -50,6 +51,10 @@ class Booking
 
     def serialize_booking
       self.booking_data = booking.attributes
+    end
+
+    def enqueue_agent_booking_callback
+      booking.agent_booking&.enqueue_callback
     end
 
     def update_most_recent

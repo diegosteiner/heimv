@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_125751) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_115701) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -94,6 +94,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_125751) do
     t.bigint "organisation_id", null: false
     t.integer "request_deadline_minutes", default: 14400
     t.string "wehbook_url"
+    t.integer "max_open_requests"
     t.index ["code", "organisation_id"], name: "index_booking_agents_on_code_and_organisation_id", unique: true
     t.index ["organisation_id"], name: "index_booking_agents_on_organisation_id"
   end

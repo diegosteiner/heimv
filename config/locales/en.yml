@@ -284,6 +284,7 @@ en:
         code: Vermittler-Code
         email: Email
         name: Name
+        max_open_requests: Maximum open requests
         provision: Provision
         request_deadline_minutes: Frist für Anfragen
       booking_category:

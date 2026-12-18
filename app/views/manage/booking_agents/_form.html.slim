@@ -6,6 +6,7 @@
     = f.email_field :email
     = f.text_field :provision, inputmode: "numeric" 
     = f.text_field :request_deadline_minutes, append: t('datetime.distance_in_words.x_minutes.other', count: ''), inputmode: "numeric" 
+    = f.text_field :max_open_requests, inputmode: "numeric", help: t(:optional)
     = f.text_area :address
 
   .form-actions.pt-4.mt-3

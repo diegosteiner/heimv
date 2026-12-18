@@ -12,7 +12,9 @@ Rails.application.routes.draw do
   scope '(:org)' do
     namespace :api, defaults: { format: :json }, constraints: { format: :json } do
       namespace :v1 do
-        resources :agent_bookings, except: %i[destroy]
+        resources :agent_bookings, except: %i[destroy] do
+          post 'actions/:action_id', on: :member, action: :invoke_action, as: :invoke_action
+        end
       end
     end
 

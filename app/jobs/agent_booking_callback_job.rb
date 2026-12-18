@@ -3,21 +3,31 @@
 class AgentBookingCallbackJob < ApplicationJob
   queue_as :default
 
-  def perform(agent_booking_id)
+  class DeliveryError < StandardError; end
+
+  retry_on DeliveryError, Faraday::Error, wait: ->(executions) { 2**executions }, attempts: 3
+
+  def perform(agent_booking_id, event = nil)
     agent_booking = AgentBooking.find(agent_booking_id)
-    webhook_url = agent_booking.booking_agent.wehbook_url
+    webhook_url = agent_booking.booking_agent.webhook_url
 
     return if webhook_url.blank?
 
-    body = Public::AgentBookingSerializer.render_as_json(agent_booking,
-                                                         include: Public::AgentBookingSerializer::DEFAULT_INCLUDES,
-                                                         view: :agent_booking_callback)
+    event ||= agent_booking.callback_event
+    deliver(webhook_url, event)
+  end
+
+  private
+
+  def deliver(webhook_url, event)
     response = Faraday.post(webhook_url) do |request|
       request.headers['Content-Type'] = 'application/json'
-      request.body = body
+      request.body = event.to_json
     end
 
-    raise "Webhook request failed with status #{response.status}: #{response.body}" unless response.success?
+    unless response.success?
+      raise DeliveryError, "Webhook request failed with status #{response.status}: #{response.body}"
+    end
 
     response
   end

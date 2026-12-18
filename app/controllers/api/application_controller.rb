@@ -2,12 +2,15 @@
 
 module Api
   class ApplicationController < ::ApplicationController
+    wrap_parameters false
+
     before_action :require_organisation!
     before_action :ensure_json_request!
 
     skip_forgery_protection
 
-    rescue_from ActionController::ParameterMissing, with: :unprocessable_entity
+    rescue_from ActionController::ParameterMissing, with: :parameter_missing
+    rescue_from ActiveRecord::RecordNotFound, with: :record_not_found
 
     private
 
@@ -15,32 +18,37 @@ module Api
       @current_ability ||= Ability::Public.new(current_user, current_organisation)
     end
 
-    def serialize_errors(resource)
-      { errors: resource.errors.messages }
-    end
-
     def ensure_json_request!
-      render json: { error: 'JSON format required' }, status: :not_acceptable unless request.format.json?
+      render_error :bad_request, 'JSON format required', status: :bad_request unless request.format.json?
     end
 
     def require_organisation!
       raise ActiveRecord::RecordNotFound if current_organisation.blank?
     end
 
-    def not_found
-      render json: { error: 'Not found' }, status: :not_found
+    def parameter_missing(exception)
+      render_error :bad_request, exception.message, status: :bad_request
     end
 
-    def unauthorized
-      render json: { error: 'Unauthorized' }, status: :forbidden
+    def record_not_found
+      render_error :not_found, 'Not found', status: :not_found
     end
 
-    def invalid_request
-      render json: { error: 'Invalid request' }, status: :bad_request
+    def render_error(code, message, status:, details: nil)
+      render json: Api::ErrorSerializer.render({
+                                                 code:,
+                                                 error: message,
+                                                 details: details.presence
+                                               }), status:
     end
 
-    def unprocessable_entity(exception)
-      render json: { error: exception.message }, status: :unprocessable_entity
+    def error_details(resource)
+      details = resource.errors.messages
+      if resource.respond_to?(:booking) && resource.booking.present?
+        details = details.merge(resource.booking.errors.messages.transform_keys { |key| :"booking.#{key}" })
+      end
+
+      details.presence
     end
   end
 end

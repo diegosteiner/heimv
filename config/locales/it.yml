@@ -284,6 +284,7 @@ it:
         code: Codice del mediatore
         email: E-mail
         name: Nome
+        max_open_requests: Numero massimo di richieste aperte
         provision: Commissione
         request_deadline_minutes: Periodo per le richieste
       booking_category:

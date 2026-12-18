@@ -34,13 +34,25 @@ class AgentBooking < ApplicationRecord
 
   accepts_nested_attributes_for :booking, reject_if: :all_blank, update_only: true
 
+  delegate :begins_at, :begins_at=, :ends_at, :ends_at=,
+           :approximate_headcount, :approximate_headcount=,
+           :booking_category_id, :booking_category_id=,
+           :committed_request, :committed_request=,
+           :occupiable_ids,
+           to: :booking
+
   before_validation :update_booking
   after_validation do
-    %w[booking.email booking.tenant.email booking.home].each { |error| errors.delete(error) }
+    ignored_errors = errors.attribute_names.select do |attribute|
+      attribute.to_s.start_with?('booking.tenant.') || attribute == :'booking.purpose_description'
+    end
+    (ignored_errors + %w[booking.email booking.home].map(&:to_sym)).each { |error| errors.delete(error) }
   end
-  after_update :agent_booking_update_callback
+  after_update_commit :enqueue_callback
 
   validates :tenant_email, presence: true, if: :committed_request
+  validates :tenant_infos, presence: true, if: :committed_request
+  validates :tenant_infos, presence: true, on: :agent_create, if: :via_json?
   validates :booking_agent_code, presence: true
   validate do
     errors.add(:booking_agent_code, :invalid) if booking_agent.blank?
@@ -53,15 +65,39 @@ class AgentBooking < ApplicationRecord
 
   def tenant_email=(value)
     super
-    booking.email ||= value
+    booking.email = value
   end
 
   def tenant_email
     super.presence || booking.email
   end
 
-  def committed_request
-    booking&.committed_request
+  def occupiable_ids=(value)
+    booking.home_id = Occupiable.where(id: value, organisation:).first&.home_id
+    booking.occupiable_ids = value
+  end
+
+  def booking_state
+    booking.booking_state_cache
+  end
+
+  def deadline
+    booking.deadline&.at
+  end
+
+  def callback_event
+    {
+      event_id: SecureRandom.uuid,
+      occurred_at: Time.current.iso8601,
+      booking_state:,
+      agent_booking: Public::AgentBookingSerializer.render_as_json(self, view: :api)
+    }
+  end
+
+  def enqueue_callback
+    return if booking_agent&.webhook_url.blank? || !via_json?
+
+    AgentBookingCallbackJob.perform_later(id, callback_event)
   end
 
   def update_booking
@@ -83,11 +119,5 @@ class AgentBooking < ApplicationRecord
 
   def booking_agent
     super || self.booking_agent = organisation.booking_agents.find_by(code: booking_agent_code)
-  end
-
-  private
-
-  def agent_booking_update_callback
-    AgentBookingCallbackJob.perform_later(id) if booking_agent.webhook_url.present? && via_json?
   end
 end

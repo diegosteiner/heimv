@@ -9,6 +9,7 @@ module BookingActions
 
     def invokable?(current_user: nil)
       agent_booking&.booking_agent_responsible? && !booking&.committed_request_in_database &&
+        tenant_information_complete? &&
         booking.valid_with_attributes?(context: :agent_update, committed_request: true)
     end
 
@@ -20,5 +21,11 @@ module BookingActions
     end
 
     delegate :agent_booking, to: :booking
+
+    private
+
+    def tenant_information_complete?
+      agent_booking&.tenant_email.present? && agent_booking&.tenant_infos.present?
+    end
   end
 end

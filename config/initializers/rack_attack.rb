@@ -13,5 +13,11 @@ Rack::Attack.throttled_responder = lambda do |request|
     'Retry-After' => retry_after.to_s
   }
 
-  [429, headers, [{ error: 'Too many requests', retry_after: }.to_json]]
+  body = Api::ErrorSerializer.render(
+    code: 'rate_limited',
+    error: 'Too many requests',
+    retry_after:
+  )
+
+  [429, headers, [body]]
 end

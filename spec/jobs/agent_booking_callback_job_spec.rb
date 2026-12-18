@@ -16,6 +16,7 @@ RSpec.describe AgentBookingCallbackJob do
 
   describe '#perform' do
     let(:response) { instance_double(Faraday::Response, success?: true, status: 200, body: '') }
+    let(:event) { agent_booking.callback_event }
 
     before do
       allow(Faraday).to receive(:post).and_return(response)
@@ -38,6 +39,21 @@ RSpec.describe AgentBookingCallbackJob do
 
       described_class.perform_now(agent_booking.id)
       expect(headers['Content-Type']).to eq('application/json')
+    end
+
+    it 'posts the event envelope as JSON' do
+      body = nil
+      allow(Faraday).to receive(:post) do |_url, &block|
+        request = instance_double(Faraday::Request)
+        allow(request).to receive(:body=) { |value| body = value }
+        allow(request).to receive(:headers).and_return({})
+        block.call(request)
+        response
+      end
+
+      described_class.perform_now(agent_booking.id, event)
+
+      expect(JSON.parse(body, symbolize_names: true)).to eq(event.deep_stringify_keys.deep_symbolize_keys)
     end
 
     context 'when webhook_url is blank' do
@@ -68,8 +84,8 @@ RSpec.describe AgentBookingCallbackJob do
 
       it 'raises an error on HTTP failure' do
         expect do
-          described_class.perform_now(agent_booking.id)
-        end.to raise_error(/Webhook request failed with status 500/)
+          described_class.new.perform(agent_booking.id, event)
+        end.to raise_error(AgentBookingCallbackJob::DeliveryError, /Webhook request failed with status 500/)
       end
     end
 
@@ -92,5 +108,47 @@ RSpec.describe AgentBookingCallbackJob do
       described_class.perform_now(ab_http.id)
       expect(Faraday).to have_received(:post).with('http://insecure.example.com/webhook')
     end
+  end
+
+  it 'queues a stable event snapshot for JSON agent booking updates' do # rubocop:disable RSpec/ExampleLength
+    with_test_queue do
+      agent_booking.via_json!
+
+      expect do
+        agent_booking.update!(booking_agent_ref: 'UPDATED')
+      end.to have_enqueued_job(described_class).with(
+        agent_booking.id,
+        hash_including(
+          event_id: kind_of(String),
+          occurred_at: kind_of(String),
+          booking_state: 'definitive_request',
+          agent_booking: hash_including('booking_agent_ref' => 'UPDATED')
+        )
+      )
+    end
+  end # rubocop:enable RSpec/ExampleLength
+
+  it 'queues a stable event snapshot for booking state transitions' do # rubocop:disable RSpec/ExampleLength
+    with_test_queue do
+      agent_booking.via_json!
+
+      expect do
+        agent_booking.booking.booking_flow.transition_to(:provisional_request)
+      end.to have_enqueued_job(described_class).with(
+        agent_booking.id,
+        hash_including(
+          booking_state: 'provisional_request',
+          agent_booking: hash_including('booking_state' => 'provisional_request')
+        )
+      )
+    end
+  end # rubocop:enable RSpec/ExampleLength
+
+  def with_test_queue
+    queue_adapter = ActiveJob::Base.queue_adapter
+    ActiveJob::Base.queue_adapter = :test
+    yield
+  ensure
+    ActiveJob::Base.queue_adapter = queue_adapter
   end
 end

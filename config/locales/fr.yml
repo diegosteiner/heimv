@@ -284,6 +284,7 @@ fr:
         code: Code de l'intermédiaire
         email: Email
         name: Nom
+        max_open_requests: Nombre maximal de demandes ouvertes
         provision: Commission
         request_deadline_minutes: Délai pour les demandes
       booking_category:

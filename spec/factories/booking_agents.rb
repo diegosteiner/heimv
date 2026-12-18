@@ -8,6 +8,7 @@
 #  address                  :text
 #  code                     :string
 #  email                    :string
+#  max_open_requests        :integer
 #  name                     :string
 #  provision                :decimal(, )
 #  request_deadline_minutes :integer          default(14400)
