@@ -2,8 +2,7 @@ sequenceDiagram
     participant agent as Vermittler Plattform
     participant heimv as HeimV
 
-    Note over agent,heimv: Direkter Input: begins_at, ends_at, occupiable_ids,<br/>booking_agent_code, booking_agent_ref, tenant_email, tenant_infos,<br/>approximate_headcount, booking_category_id, remarks
-
+    Note over agent,heimv: Vermittler Anfrage erstellen
     agent->>heimv: POST /:organisation/api/v1/agent_bookings
     alt Anfrage erstellt
       heimv-->>agent: 201 AgentBooking + token
@@ -15,8 +14,8 @@ sequenceDiagram
       heimv-->>agent: 429
     end
 
+    Note over agent,heimv: Vermittler Anfrage aktualisieren
     agent->>heimv: PATCH /:organisation/api/v1/agent_bookings/:token
-    Note over agent,heimv: Teilweise Aktualisierung mit den gleichen Feldern
     alt Anfrage aktualisiert
       heimv-->>agent: 200 AgentBooking
     else Token unbekannt
@@ -29,9 +28,8 @@ sequenceDiagram
       heimv-->>agent: 429
     end
 
+    Note over agent,heimv: Vermittler Anfrage bestätigen oder zurückziehen
     agent->>heimv: POST /:organisation/api/v1/agent_bookings/:token/actions/:action_id
-    Note over agent,heimv: action_id: commit_booking_agent_request | cancel
-    Note over agent,heimv: AgentBooking.links: update, commit?, cancel?<br/>commit/cancel ist null, wenn die Aktion nicht aufrufbar ist
     alt Aktion ausgeführt
       heimv-->>agent: 200 AgentBooking
     else Token nicht gefunden
@@ -42,11 +40,5 @@ sequenceDiagram
       heimv-->>agent: 429
     end
 
-    Note over agent,heimv: booking_state: open_request | declined_request | expired_request |<br/>cancelled_request | booking_agent_request | awaiting_tenant
+    Note over agent,heimv: HeimV benachrichtigt Vermittler über Statusänderung
     heimv->>agent: POST Callback mit AgentBookingEvent
-    Note left of agent: event_id, occurred_at, booking_state, agent_booking
-    alt Callback angenommen
-      agent-->>heimv: 2XX
-    else Callback wird wiederholt
-      heimv-->>agent: erneut mit gleicher event_id
-    end

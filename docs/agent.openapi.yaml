@@ -1,4 +1,4 @@
-openapi: 3.1.0
+openapi: 3.0.3
 info:
   title: HeimV Agent Booking API
   version: 1.0.0
@@ -66,7 +66,7 @@ paths:
         '422':
           $ref: '#/components/responses/UnprocessableContent'
         '429':
-          $ref: '#/components/responses/RateLimited'
+          $ref: '#/components/responses/TooManyRequests'
 
   /{organisation}/api/v1/agent_bookings/{token}/actions/{action_id}:
     parameters:
@@ -90,9 +90,9 @@ paths:
         '422':
           $ref: '#/components/responses/UnprocessableContent'
         '429':
-          $ref: '#/components/responses/RateLimited'
+          $ref: '#/components/responses/TooManyRequests'
 
-webhooks:
+x-webhooks:
   agentBookingUpdated:
     post:
       operationId: receiveAgentBookingUpdate
@@ -119,7 +119,7 @@ components:
       name: organisation
       in: path
       required: true
-      description: Organisation slug.
+      description: Organisation slug, agent will be provided this information during setup
       schema:
         type: string
       example: organisation_xyz
@@ -149,27 +149,34 @@ components:
           format: date-time
         occupiable_ids:
           type: array
+          description: IDs of the occupiable entities. The agent will be provided with this information during setup
           items:
             type: integer
           uniqueItems: true
         booking_agent_code:
           type: string
+          description: The secret code for this agent. The agent will be provided with this information during setup
         approximate_headcount:
           type: integer
           minimum: 0
         booking_agent_ref:
           type: string
+          description: The agents own, internal reference (e.g. for callbacks)
         tenant_email:
           type: string
           format: email
+          description: The tenants email address. This is required for the agent to be able to commit the booking so the tenant can be contacted
         tenant_infos:
           type: string
+          description: Information about the tenant and the booking purpose. 
         booking_category_id:
           type: integer
+          description: The ID of the booking category. The agent will be provided with this information during setup
         remarks:
           type: string
         committed_request:
           type: boolean
+          description: Can be set by the booking action to commit
       additionalProperties: false
     AgentBookingCreate:
       allOf:
@@ -179,6 +186,7 @@ components:
             - booking_agent_code
             - begins_at
             - ends_at
+            - tenant_infos
     BookingAction:
       type: string
       enum:
@@ -188,6 +196,7 @@ components:
       type: string
       enum:
         - open_request
+        - overdue_request
         - declined_request
         - expired_request
         - cancelled_request
@@ -276,15 +285,13 @@ components:
           format: uri
           description: Agent booking update URL.
         commit:
-          type:
-            - string
-            - 'null'
+          type: string
+          nullable: true
           format: uri
-          description: Commit-action URL, or null when the action cannot currently be invoked.
+          description: Commit-action URL, or null when the action cannot currently be invoked. To be able to commit, the agent booking needs the tenant_email (to contact the tenant).
         cancel:
-          type:
-            - string
-            - 'null'
+          type: string
+          nullable: true
           format: uri
           description: Cancel-action URL, or null when the action cannot currently be invoked.
       additionalProperties: false
@@ -321,14 +328,6 @@ components:
           type: string
         details:
           type: object
-          additionalProperties:
-            type: array
-            items:
-              type: string
-        retry_after:
-          type: integer
-          minimum: 0
-          description: Seconds before the client may retry a throttled request.
       additionalProperties: false
   responses:
     BadRequest:
@@ -359,14 +358,14 @@ components:
             code: not_found
             error: Not found
     Conflict:
-      description: Requested period is no longer available.
+      description: Requested period is not available.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
           example:
             code: conflict
-            error: Requested period is no longer available
+            error: Requested period is not available
     UnprocessableContent:
       description: Request is invalid or incomplete.
       content:
@@ -378,40 +377,7 @@ components:
             error: Invalid request
     TooManyRequests:
       description: Booking agent already has too many open requests, or the client was throttled.
-      headers:
-        Retry-After:
-          description: Seconds until the next API request may be attempted. Present for rate limiting.
-          schema:
-            type: integer
-            minimum: 0
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
-          examples:
-            open_requests:
-              value:
-                code: too_many_open_requests
-                error: Too many open requests
-            rate_limited:
-              value:
-                code: rate_limited
-                error: Too many requests
-                retry_after: 60
-    RateLimited:
-      description: Client exceeded the API request rate limit.
-      headers:
-        Retry-After:
-          description: Seconds until the next API request may be attempted.
-          required: true
-          schema:
-            type: integer
-            minimum: 0
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-          example:
-            code: rate_limited
-            error: Too many requests
-            retry_after: 60

@@ -2,26 +2,29 @@
 
 ## 1. Zweck und Geltungsbereich
 
-Die Agent Booking API ermöglicht einer Vermittlerplattform, Buchungsanfragen an HeimV zu übermitteln, bestehende Anfragen teilweise zu aktualisieren, Aktionen auszuführen und Statusänderungen per Callback zu empfangen.
+Die Agent Booking API ermöglicht einer Vermittlerplattform, Buchungsanfragen an HeimV zu übermitteln, bestehende Anfragen zu aktualisieren, Aktionen auszuführen und Statusänderungen per Callback zu empfangen.
 
 Die Kommunikation erfolgt über HTTP und JSON:
 
-1. Buchungsanfrage erstellen.
-2. Buchungsanfrage aktualisieren.
-3. Buchungsaktion ausführen.
-4. Statusänderungen per Callback empfangen.
+1. Buchungsanfrage erstellen
+2. Buchungsanfrage aktualisieren
+3. Buchungsaktion ausführen
+4. Statusänderungen per Callback empfangen
 
 Die Vermittlerplattform ist dabei der API-Client. HeimV sendet Statusänderungen an die für den Vermittler konfigurierte Callback-URL.
 
 ## 2. Voraussetzungen
 
-Vor der Verwendung der API müssen folgende Informationen und Voraussetzungen bekannt sein:
+Bei der Einrichtung der API pro teilnehmende Organisation werden dem Vermittler folgende Informationen bekanntgegeben.
 
-- der Organisationsbezeichner `organisation`;
-- ein gültiger `booking_agent_code`;
 - die erreichbare Base-URL der HeimV-Instanz;
+- der Organisationsbezeichner `organisation`, z.B. _organisation_xyz_;
+- ein gültiger `booking_agent_code`;
 - gültige IDs für die gewünschten `occupiable_ids` und `booking_category_id`;
-- eine konfigurierte Callback-URL für Statusänderungen.
+
+Der Vermittler gibt seinerseits folgende Informationen bekannt:
+
+- eine Callback-URL für Statusänderungen.
 
 Der bei einer erfolgreichen Erstellung zurückgegebene `token` muss gespeichert werden. Er identifiziert die Buchungsanfrage bei Updates und Aktionen und ist wie eine geheime Kennung zu behandeln.
 
@@ -34,9 +37,7 @@ POST /{organisation}/api/v1/agent_bookings
 Content-Type: application/json
 ```
 
-Der Request Body ist direkt das Buchungsobjekt. Er wird nicht in `agent_booking` eingepackt.
-
-### Eingabefelder
+### Parameter
 
 | Feld | Beschreibung |
 | --- | --- |
@@ -45,14 +46,14 @@ Der Request Body ist direkt das Buchungsobjekt. Er wird nicht in `agent_booking`
 | `occupiable_ids` | Liste der gewünschten buchbaren Einheiten. IDs müssen eindeutig sein. |
 | `booking_agent_code` | Vermittlercode zur Identifikation und Prüfung des Vermittlers. |
 | `booking_agent_ref` | Referenz der Buchung im System der Vermittlerplattform. |
-| `tenant_email` | E-Mail-Adresse des Mieters bzw. Interessenten. |
-| `tenant_infos` | Zusätzliche Informationen zum Mieter bzw. Interessenten. |
-| `approximate_headcount` | Ungefähre Personenzahl, mindestens `0`. |
+| `tenant_email` | E-Mail-Adresse des Mieters bzw. Interessenten. Erforderlich zum Bestätigen der Anfrage (siehe Abschnitt 5). |
+| `tenant_infos` | Zusätzliche Informationen zum Mieter bzw. Interessenten. Pflicht um die Anfrage bestätigen zu können |
+| `approximate_headcount` | Ungefähre Personenzahl. |
 | `booking_category_id` | ID der Buchungskategorie. |
 | `remarks` | Zusätzliche Bemerkungen. |
-| `committed_request` | Commit-Status der Anfrage, falls verwendet. |
+| `committed_request` | Bestätigung bzw. verbindliche zusage durch den Vermittler, `true` oder `false` |
 
-Für die Erstellung sind `booking_agent_code`, `begins_at` und `ends_at` verpflichtend.
+Für die Erstellung sind `booking_agent_code`, `begins_at` und `ends_at` pflicht.
 
 ### Beispiel
 
@@ -61,10 +62,9 @@ Für die Erstellung sind `booking_agent_code`, `begins_at` und `ends_at` verpfli
   "begins_at": "2027-01-15T10:00:00Z",
   "ends_at": "2027-01-15T12:00:00Z",
   "occupiable_ids": [101, 102],
-  "booking_agent_code": "AGENT-123",
-  "booking_agent_ref": "EXT-BOOKING-456",
-  "tenant_email": "kunde@example.com",
-  "tenant_infos": "Interessent",
+  "booking_agent_code": "GROUPS-123",
+  "booking_agent_ref": "GROUPS-INTERN-456",
+  "tenant_infos": "Mieter möchte ein Fest machen",
   "approximate_headcount": 20,
   "booking_category_id": 3,
   "remarks": "Zusätzliche Informationen"
@@ -77,14 +77,14 @@ Bei Erfolg antwortet HeimV mit `201 Created` und einem `AgentBooking`:
 
 ```json
 {
-  "accepted_request": null,
-  "booking_agent_code": "AGENT-123",
-  "booking_agent_ref": "EXT-BOOKING-456",
+  "accepted_request": false,
+  "booking_agent_code": "GROUPS-123",
+  "booking_agent_ref": "GROUPS-INTERN-456",
   "committed_request": false,
   "remarks": "Zusätzliche Informationen",
-  "tenant_email": "kunde@example.com",
-  "tenant_infos": "Interessent",
-  "token": "geheimer-anfrage-token",
+  "tenant_email": null,
+  "tenant_infos": "Mieter möchte ein Fest machen",
+  "token": "yUGXEPyct13DXwyvqUa3q4Qsxuwq6EHi",
   "created_at": "2027-01-15T09:00:00Z",
   "updated_at": "2027-01-15T09:00:00Z",
   "booking_agent_id": 17,
@@ -93,7 +93,7 @@ Bei Erfolg antwortet HeimV mit `201 Created` und einem `AgentBooking`:
   "approximate_headcount": 20,
   "occupiable_ids": [101, 102],
   "booking_category_id": 3,
-  "deadline": null,
+  "deadline": "2027-01-15T09:00:00",
   "booking_state": "open_request",
   "links": {
     "update": "https://heimv.example/organisation/api/v1/agent_bookings/geheimer-anfrage-token",
@@ -102,8 +102,6 @@ Bei Erfolg antwortet HeimV mit `201 Created` und einem `AgentBooking`:
   }
 }
 ```
-
-Das Feld `links.update` ist immer gesetzt. `links.commit` und `links.cancel` sind `null`, wenn die jeweilige Aktion im aktuellen Zustand nicht aufgerufen werden kann.
 
 ### Mögliche Fehler
 
@@ -126,7 +124,7 @@ PATCH /{organisation}/api/v1/agent_bookings/{token}
 Content-Type: application/json
 ```
 
-Auch hier wird das JSON-Objekt direkt übergeben. Es ist kein `agent_booking`-Wrapper erforderlich. Bei einem PATCH dürfen einzelne oder mehrere Felder fehlen; übermittelt werden nur die gewünschten Änderungen.
+Bei einem PATCH dürfen einzelne oder mehrere Felder fehlen; übermittelt werden nur die gewünschten Änderungen.
 
 ### Beispiel
 
@@ -137,7 +135,7 @@ Auch hier wird das JSON-Objekt direkt übergeben. Es ist kein `agent_booking`-Wr
 }
 ```
 
-Bei Erfolg antwortet HeimV mit `200 OK` und dem vollständigen aktualisierten `AgentBooking`, einschließlich der aktuellen Links.
+Bei Erfolg antwortet HeimV mit `200 OK` und dem vollständigen aktualisierten `AgentBooking`, einschliesslich der aktuellen Links.
 
 ### Mögliche Fehler
 
@@ -152,9 +150,7 @@ Bei Erfolg antwortet HeimV mit `200 OK` und dem vollständigen aktualisierten `A
 
 ## 5. Buchungsaktion ausführen
 
-Aktionen werden nicht als Teil eines POST- oder PATCH-Bodys übermittelt. `booking_action` im Body wird nicht verarbeitet.
-
-Stattdessen wird eine Aktion über die von `links.commit` bzw. `links.cancel` zurückgegebene URL oder über folgenden Endpunkt aufgerufen:
+Vermittleranfrage können zurückgezogen oder bestätigt werden, indem der `action` Endpunkt aufgerufen wird. Die verfügbaren Aktionen sind jeweils im `AgenBooking` Objekt in `links` hinterlegt.
 
 ```http
 POST /{organisation}/api/v1/agent_bookings/{token}/actions/{action_id}
@@ -165,15 +161,17 @@ Der Request benötigt keinen Body.
 
 ### Verfügbare Aktionen
 
-| `action_id` | Bedeutung |
-| --- | --- |
-| `commit_booking_agent_request` | Vermittleranfrage verbindlich bestätigen. |
-| `cancel` | Buchungsanfrage stornieren. |
+
+
+| `action_id` | Bedeutung | Voraussetzung |
+| --- | --- | --- |
+| `commit_booking_agent_request` | Vermittleranfrage verbindlich bestätigen. | `tenant_email` und `tenant_infos` müssen ausgefüllt sein. |
+| `cancel` | Buchungsanfrage stornieren. | |
 
 ### Beispiel
 
 ```http
-POST /organisation/api/v1/agent_bookings/geheimer-anfrage-token/actions/commit_booking_agent_request
+POST /organisation_xyz/api/v1/agent_bookings/yUGXEPyct13DXwyvqUa3q4Qsxuwq6EHi/actions/commit_booking_agent_request
 ```
 
 Bei Erfolg antwortet HeimV mit `200 OK` und dem aktualisierten `AgentBooking`.
@@ -204,7 +202,7 @@ Der Body ist ein `AgentBookingEvent`. Das folgende Beispiel zeigt die Struktur u
   "occurred_at": "2027-01-15T09:30:00Z",
   "booking_state": "booking_agent_request",
   "agent_booking": {
-    "token": "geheimer-anfrage-token",
+    "token": "yUGXEPyct13DXwyvqUa3q4Qsxuwq6EHi",
     "booking_state": "booking_agent_request",
     "links": {
       "update": "https://heimv.example/organisation/api/v1/agent_bookings/geheimer-anfrage-token",
@@ -226,28 +224,12 @@ Das `agent_booking` im Callback ist das vollständige `AgentBooking` und enthäl
 | `booking_state` | Neuer Status der Buchungsanfrage. |
 | `agent_booking` | Vollständiges AgentBooking-Objekt. |
 
-### Zustellung und Idempotenz
-
-Callbacks werden mit „At-least-once“-Semantik zugestellt:
-
-- dieselbe `event_id` kann mehrfach eintreffen;
-- Ereignisse können zeitlich ungeordnet eintreffen;
-- Wiederholungen verwenden dieselbe Ereignis-ID.
-
-Die Vermittlerplattform muss:
-
-1. `event_id` vor der fachlichen Verarbeitung prüfen;
-2. bereits verarbeitete Ereignisse nicht erneut anwenden;
-3. `occurred_at` und den gespeicherten Zustand berücksichtigen, wenn Ereignisse ungeordnet eintreffen;
-4. beliebige HTTP-`2XX`-Antworten zur Bestätigung senden.
-
-HeimV kann erfolglose Zustellungen mit exponentiellem Backoff bis zu dreimal versuchen. Ein Callback gilt erst nach einer `2XX`-Antwort als bestätigt.
-
 ## 7. Booking-Statuswerte
 
 | Status | Bedeutung |
 | --- | --- |
 | `open_request` | Anfrage ist offen und wartet auf die Bearbeitung durch HeimV bzw. die Verwaltung. |
+| `overdue_request` | Anfrage ist überfällig. |
 | `declined_request` | Anfrage wurde abgelehnt. |
 | `expired_request` | Anfrage ist abgelaufen. |
 | `cancelled_request` | Anfrage wurde storniert. |
@@ -275,7 +257,6 @@ API-Fehler verwenden dieses JSON-Format:
 | `code` | Stabiler, maschinenlesbarer Fehlercode. |
 | `error` | Lesbare Fehlerbeschreibung. |
 | `details` | Optionale feldbezogene Fehlermeldungen. |
-| `retry_after` | Optionale Wartezeit in Sekunden bei API-Limitierung. |
 
 Definierte Fehlercodes sind:
 
@@ -285,28 +266,41 @@ Definierte Fehlercodes sind:
 - `conflict`
 - `unprocessable_content`
 - `too_many_open_requests`
-- `rate_limited`
 
-Bei einer Überschreitung des allgemeinen API-Limits enthält die Antwort zusätzlich den Header `Retry-After`.
+## 9. Ablaufbeispiele
 
-## 9. Verbindlicher Ablauf
+### Happy-Path
 
-1. Vermittlerplattform sendet einen direkten POST-Body zur Erstellung.
-2. HeimV antwortet mit `201`, Token und AgentBooking-Links.
-3. Vermittlerplattform speichert Token und Links.
-4. Teiländerungen erfolgen direkt per PATCH.
-5. Bestätigen und Stornieren erfolgen ausschließlich über die Aktion-Route.
-6. Vor einer Aktion wird der entsprechende Link geprüft; `null` bedeutet, dass die Aktion aktuell nicht ausführbar ist.
-7. Statusänderungen werden als idempotente Callback-Ereignisse verarbeitet.
-8. Callbacks werden mit `2XX` bestätigt.
+1. Vermittler erstellt Anfrage mit POST an <https://heimv.example/organisation_xyz/api/v1/agent_bookings>
+2. HeimV antwortet mit `201` und dem AgentBooking-Objekt inkl. Token und Links
+3. HeimV meldet Statusänderung an Vermittler mit POST an <https://vermittler.example/heimv_callbacks> mit Status `open_request`
+4. Verwaltung akzeptiert, HeimV meldet Statusänderung an Vermittler mit POST an <https://vermittler.example/heimv_callbacks> mit Status `booking_agent_request`
+5. Vermittler ergänzt Anfrage mit E-Mail des Mieters mit POST an <https://heimv.example/organisation_xyz/api/v1/agent_bookings/yUGXEPyct13DXwyvqUa3q4Qsxuwq6EHi>
+6. HeimV antwortet mit `200` und dem AgentBooking-Objekt
+7. Vermittler bestätigt Anfrage mit POST an <https://heimv.example/organisation_xyz/api/v1/agent_bookings/yUGXEPyct13DXwyvqUa3q4Qsxuwq6EHi/actions/commit_booking_agent_request>
+8. HeimV antwortet mit `200` und dem AgentBooking-Objekt
+9. HeimV meldet Statusänderung an Vermittler mit POST an <https://vermittler.example/heimv_callbacks> mit Status `awaiting_tenant`
 
-## 10. Noch separat festzulegende Punkte
+### Anfrage läuft ab
 
-Die API-Dateien beschreiben die technischen Datenstrukturen und Endpunkte. Vor einer produktiven Integration sollten zusätzlich folgende betriebliche Angaben bereitgestellt werden:
+1. Vermittler erstellt Anfrage mit POST an <https://heimv.example/organisation_xyz/api/v1/agent_bookings>
+2. HeimV antwortet mit `201` und dem AgentBooking-Objekt inkl. Token und Links
+3. HeimV meldet Statusänderung an Vermittler mit POST an <https://vermittler.example/heimv_callbacks> mit Status `open_request`
+4. Verwaltung akzeptiert, HeimV meldet Statusänderung an Vermittler mit POST an <https://vermittler.example/heimv_callbacks> mit Status `booking_agent_request`
+5. First läuft ab, HeimV meldet Statusänderung an Vermittler mit POST an <https://vermittler.example/heimv_callbacks> mit Status `overdue_request`
+6. Zweite First läuft ab, HeimV meldet Statusänderung an Vermittler mit POST an <https://vermittler.example/heimv_callbacks> mit Status `expired_request`
 
-- Base-URLs für die einzelnen Umgebungen;
-- Verfahren zur Authentifizierung der Anfragen und Callback-Absender;
-- Bezugsquelle für gültige `occupiable_ids` und `booking_category_id`;
-- Konfiguration bzw. Registrierung der Callback-URL;
-- detaillierte erlaubte Statusübergänge;
-- Testzugang, Test-Vermittlercode und vollständige Beispielantworten.
+### Verwaltung lehnt anfrage ab
+
+1. Vermittler erstellt Anfrage mit POST an <https://heimv.example/organisation_xyz/api/v1/agent_bookings>
+2. HeimV antwortet mit `201` und dem AgentBooking-Objekt inkl. Token und Links
+3. HeimV meldet Statusänderung an Vermittler mit POST an <https://vermittler.example/heimv_callbacks> mit Status `open_request`
+4. Verwaltung lehnt ab, HeimV meldet Statusänderung an Vermittler mit POST an <https://vermittler.example/heimv_callbacks> mit Status `declined_request`
+
+### Vermittler zieht Anfrage zurück
+
+1. Vermittler erstellt Anfrage mit POST an <https://heimv.example/organisation_xyz/api/v1/agent_bookings>
+2. HeimV antwortet mit `201` und dem AgentBooking-Objekt inkl. Token und Links
+3. HeimV meldet Statusänderung an Vermittler mit POST an <https://vermittler.example/heimv_callbacks> mit Status `booking_agent_request`
+4. Vermittler zieht Anfrage zurück mit POST an <https://heimv.example/organisation_xyz/api/v1/agent_bookings/yUGXEPyct13DXwyvqUa3q4Qsxuwq6EHi/actions/cancel>
+5. HeimV meldet Statusänderung an Vermittler mit POST an <https://vermittler.example/heimv_callbacks> mit Status `cancelled_request`
