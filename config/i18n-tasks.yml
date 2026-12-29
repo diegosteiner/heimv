@@ -19,6 +19,7 @@ data:
     - config/locales/%{locale}.yml
     - config/locales/localization.%{locale}.yml
     - config/locales/translation.%{locale}.yml
+    # - config/rich_text_templates/%{locale}.yml
     ## More files:
     # - config/locales/*.%{locale}.yml
     ## Another gem (replace %#= with %=):
@@ -33,6 +34,7 @@ data:
     # - ['{date,number,support,time,i18n,datetime}.*', 'config/locales/localization.%{locale}.yml']
     # - config/locales/translation.%{locale}.yml
     - config/locales/%{locale}.yml
+    # - config/rich_text_templates/%{locale}.yml
 
   ## Specify the router (see Readme for details). Valid values: conservative_router, pattern_router, or a custom class.
   # router: convervative_router

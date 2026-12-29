@@ -22,6 +22,6 @@ FactoryBot.define do
     designation { nil }
     locale { nil }
     organisation
-    file { Rack::Test::UploadedFile.new(Rails.root.join('spec/fixtures/designated_document.txt'), 'text/plain') }
+    file { Rack::Test::UploadedFile.new(file_fixture('designated_document.txt'), 'text/plain') }
   end
 end

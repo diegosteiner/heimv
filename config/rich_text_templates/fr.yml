@@ -1,48 +1,769 @@
 ---
 fr:
-  email_contract_notification:
-    default_title: Contrat pour ta réservation
-  operator_email_invoice_notification:
-    default_title: Facture envoyée
+  awaiting_tenant_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Merci beaucoup pour ta demande de réservation. Nous avons encore besoin de tes coordonnées complètes pour
+      finaliser la réservation.
+      En cliquant sur le lien suivant, tu peux prolonger, annuler ou valider définitivement ta réservation.</p>
+
+      <p><a href="{{booking.links.edit}}">{{booking.links.edit}}</a></p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}} {{ booking.home.place }}</li>
+        <li>Réservation : {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+      </ul>
+    default_title: Informations s'il vous plaît
+  booking_agent_cancelled_notification:
+    default_body: |
+      <p>Cher intermédiaire</p>
+
+      <p>Nous te confirmons l'annulation de la réservation que tu as effectuée :</p>
+
+      <ul>
+        <li>Notre référence : {{ booking.ref }}</li>
+        <li>Votre référence : {{ booking.agent_booking.booking_agent_ref }}</li>
+        <li>Gîte : {{booking.home.name}}</li>
+        <li>Période de séjour : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Délai : {{ booking.deadline | datetime_format }}</li>
+      </ul>
+
+      <p><a href="{{booking.agent_booking.links.edit}}">{{booking.agent_booking.links.edit}}</a></p>
+    default_title: Transmission annulée
+  booking_agent_cancelled_request_notification:
+    default_body: |
+      <p>Cher intermédiaire</p>
+
+      <p>La demande d'intermédiation concernant {{booking.home.name}} a été annulée.</p>
+
+      <ul>
+        <li>Notre référence : {{ booking.ref }}</li>
+        <li>Votre référence : {{ booking.agent_booking.booking_agent_ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Période de location : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Date limite : {{ booking.deadline | datetime_format }}</li>
+      </ul>
+
+      <p>Pour toute question ou information complémentaire, merci de contacter notre service de gestion des logements</p>
+    default_title: Demande de mise en relation annulée
+  booking_agent_declined_request_notification:
+    default_body: |
+      <p>Cher intermédiaire</p>
+
+      <p>La demande d'intermédiation concernant {{booking.home.name}} a été refusée.</p>
+
+      <p>Motif du refus : {{ booking.cancellation_reason }}</p>
+
+      <ul>
+        <li>Notre référence : {{ booking.ref }}</li>
+        <li>Votre référence : {{ booking.agent_booking.booking_agent_ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Période d'occupation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Date limite : {{ booking.deadline | datetime_format }}</li>
+      </ul>
+
+      <p>Pour toute question ou information complémentaire, merci de contacter notre service de gestion des logements</p>
+    default_title: Demande de mise en relation refusée
+  booking_agent_expired_request_notification:
+    default_body: |
+      <p>Cher intermédiaire</p>
+
+      <p>La demande d'intermédiation concernant {{booking.home.name}} a expiré et a été annulée.</p>
+
+      <ul>
+        <li>Notre référence : {{ booking.ref }}</li>
+        <li>Votre référence : {{ booking.agent_booking.booking_agent_ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Période d'occupation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Date limite : {{ booking.deadline | datetime_format }}</li>
+      </ul>
+
+      <p>Pour toute question ou information complémentaire, merci de contacter notre service de gestion des logements</p>
+    default_title: Demande de mise en relation expirée
+  booking_agent_request_accepted_notification:
+    default_body: |
+      <p>Cher intermédiaire</p>
+
+      <p>Merci beaucoup pour votre intervention.</p>
+
+      <ul>
+        <li>Notre référence : {{ booking.ref }}</li>
+        <li>Votre référence : {{ booking.agent_booking.booking_agent_ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Période de location : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Date limite : {{ booking.deadline | datetime_format }}</li>
+      </ul>
+
+      <p><a href="{{booking.agent_booking.links.edit}}">{{booking.agent_booking.links.edit}}</a></p>
+    default_title: Demande de transmission acceptée
+  booking_agent_request_notification:
+    default_body: |
+      <p>Cher intermédiaire</p>
+
+      <p>Merci beaucoup pour votre demande d'intermédiation.</p>
+
+      <ul>
+        <li>Notre référence : {{ booking.ref }}</li>
+        <li>Votre référence : {{ booking.agent_booking.booking_agent_ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Période de location : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Délai : {{ booking.deadline | datetime_format }}</li>
+      </ul>
+
+      <p>Votre demande a été acceptée. Le lien suivant vous permet de prolonger, d'annuler ou de valider définitivement la demande de réservation. La demande de réservation provisoire est valable 10 jours et peut être prolongée de 3 jours supplémentaires. Si vous souhaitez prolonger la réservation au-delà de cette période, veuillez nous en faire la demande par e-mail en précisant la date.</p>
+
+      <p><a href="{{booking.agent_booking.links.edit}}">{{booking.agent_booking.links.edit}}</a></p>
+    default_title: Confirmation de ta demande de transmission
+  cancelled_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Comme convenu précédemment, le contrat relatif à la réservation ci-dessous n'a pas été conclu ou vous vous êtes rétracté(e) du contrat. Nous avons donc annulé la réservation.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de la réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+      </ul>
+
+      <p>Tu peux à tout moment créer une nouvelle réservation sur notre <a href="https://app.heimv.ch">système de réservation</a>.</p>
+    default_title: Résiliation du contrat/annulation de ta réservation
+  cancelled_request_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Votre demande de réservation pour {{booking.home.name}} a été annulée.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}, {{ booking.home.description }}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Remarques : {{ booking.remarks }}</li>
+      </ul>
+
+      <p>Tu peux à tout moment créer une nouvelle réservation sur notre <a href="https://app.heimv.ch">système de réservation</a>.</p>
+
+      <p>Pour toute question ou information complémentaire, adresse-toi à notre service de gestion des logements</p>
+    default_title: Votre demande de réservation a été annulée
+  completed_notification:
+    default_title: Réservation terminée
   contract_sent_notification:
     default_title: Contrat envoyé
   contract_signed_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Nous venons de recevoir le contrat que tu as signé, merci beaucoup.
+      Merci de bien vouloir régler la facture dans les plus brefs délais si ce n'est pas déjà fait.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de la réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}} {{ booking.home.place }}</li>
+        <li>Réservation : {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Remarques : {{ booking.remarks }}</li>
+      </ul>
+
+      <p><strong>Détails du paiement</strong>
+      {{ booking.organisation.payment_information }}</p>
     default_title: Recevoir le contrat signé
-  operator_contract_signed_notification:
-    default_title: Recevoir le contrat signé
-  cancelled_request_notification:
-    default_title: Votre demande de réservation a été annulée
-  manage_cancelled_request_notification:
-    default_title: Annulation Demande de réservation {{ booking.ref }}
+  contract_text:
+    default_body: |
+      <h2>Contrat</h2>
+
+      <p>(veuillez adapter le modèle de contrat)</p>
+
+      {{ tarifs_table_placeholder }}
+    default_title: Contrat
   declined_request_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Merci beaucoup pour ta demande de réservation concernant {{ booking.home.name }}. Nous sommes malheureusement dans l'obligation de refuser ta demande.</p>
+
+      <p>Motif du refus : {{ booking.cancellation_reason }}</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Remarques : {{ booking.remarks }}</li>
+      </ul>
     default_title: Demande de réservation refusée
-  operator_cancelation_pending_notification:
-    default_title: Location annulée
-  cancelled_notification:
-    default_title: Résiliation du contrat/annulation de ta réservation
-  booking_agent_cancelled_notification:
-    default_title: Transmission annulée
-  manage_contract_signed_notification:
-    default_title: Recevoir le contrat signé
-  unconfirmed_request_notification:
-    default_title: Confirmer votre adresse e-mail !
+  definitive_request_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Merci beaucoup pour ta demande de réservation concernant {{ booking.home.name }}. Nous avons vérifié tes informations et avons désormais établi une réservation définitive. Notre gestionnaire immobilier t'enverra le contrat de location dans les prochains jours.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Résidence : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Objet de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Remarques : {{ booking.remarks }}</li>
+      </ul>
+    default_title: Réservation définitive confirmée
+  email_contract_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <span>{% if deposit %}</span>
+      <p>Par ce message, tu reçois le contrat et la facture d'acompte correspondant à ta réservation. Merci de lire attentivement ces documents et de vérifier que toutes les informations sont correctes. Signez ensuite le contrat de location et renvoyez-le-nous <strong>dans un délai de 7 jours</strong>. Veuillez également régler la facture d'acompte d'un montant de {{ deposit.balance | currency }} au plus tard le {{ deposit.payable_until | date_format }}.</p>
+      <p>Veuillez noter que le contrat ne prendra effet qu’une fois que nous aurons reçu la facture d’acompte et le contrat signé.</p>
+      <span>{% else %}</span>
+      <p>Par ce message, vous recevez le contrat correspondant à votre réservation. Veuillez lire attentivement les documents et vérifier que toutes les informations sont correctes. Signez ensuite le contrat de location et renvoyez-le-nous en le téléchargeant ou par e-mail <strong> dans un délai de 7 jours </strong>. </p>
+      <span>{% endif %}</span>
+
+      <p><a href="{{booking.links.show}}">Renvoyer le contrat signé</a></p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Réservation : {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Objet de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Remarques : {{ booking.remarks }}</li>
+      </ul>
+    default_title: Contrat pour ta réservation
+  email_invoice_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <span>{% if invoice.type == "Invoices::Deposit" %}</span>
+      <p>Tu trouveras en pièce jointe la facture d'acompte {{ invoice.ref }} correspondant à ta réservation. Merci de la régler avant le {{ invoice.payable_until | date_format }}.</p>
+      <span>{% elsif invoice.type == "Invoices::Invoice" %}</span>
+      <p>Vous trouverez en pièce jointe la facture d'acompte {{ invoice.ref }} correspondant à votre réservation. Veuillez la régler avant le {{ invoice.payable_until | date_format }}.</p>
+      <span>{% endif %}</span>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+      </ul>
+
+      {{ booking.organisation.payment_information }}</p>
+    default_title: '{% if invoice.type == "Invoices::Deposit" %}Acompte{% else %}Facture{% endif %} {{ invoice.ref }} correspondant à la réservation {{ booking.ref }}'
+  email_offer_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Tu trouveras en pièce jointe l'offre correspondant à ta demande.</p>
+
+      <ul>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Objet de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Prix de location prévisionnel : {{ invoice.amount | currency }}</li>
+      </ul>
+
+      {{ booking.organisation.payment_information }}</p>
+    default_title: Devis pour la réservation {{ booking.ref }}
+  expired_request_notification:
+    default_body: "<p>{{ booking.tenant.salutation }}</p>\n\n<p>Le délai de la demande de réservation pour {{ booking.home.name }} a expiré et celle-ci a été annulée.</p> \n\n<p><strong>Détails de la réservation</strong></p>\n\n<ul>\n  <li>Référence de réservation : {{ booking.ref }}</li>\n  <li>Entrepôt : {{booking.home.name}}</li>\n  <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>\n  <li>Organisation : {{ booking.tenant_organisation }}</li>\n  <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>\n  <li>Remarques : {{ booking.remarks }}</li>\n</ul>\n"
+    default_title: Demande de réservation expirée
+  foreign_payment_info_text:
+    default_body: |
+      <table>
+        <tbody>
+          <tr>
+            <td><strong>Numéro de l'établissement financier (code SWIFT)</strong></td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td><strong>Nom/adresse de la banque du bénéficiaire</strong></td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td><strong>Nom du bénéficiaire</strong></td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td><strong>Numéro de compte du bénéficiaire</strong>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td><strong>IBAN</strong></td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td><strong>Motif du paiement<br></strong></td>
+            <td>{{ payment_info.booking_ref }}</td>
+          </tr>
+          <tr>
+            <td><strong>BIC<br></strong></td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td><strong>Autres informations<br></strong></td>
+            <td>&nbsp;</td>
+          </tr>
+        </tbody>
+      </table>
+    default_title: ''
+  invoices_deposit_text:
+    default_body: |
+      <h1>Facture d'acompte</h1>
+
+      {{ TARIFS }}
+    default_title: Acompte
+  invoices_invoice_text:
+    default_body: |
+      <h1>Facture</h1>
+
+      {{ TARIFS }}
+    default_title: Facture
+  invoices_late_notice_text:
+    default_body: |
+      <h1>Relance</h1>
+
+      {{ TARIFS }}
+    default_title: Rappel
+  invoices_offer_text:
+    default_body: |
+      <h1>Devis</h1>
+
+      {{ TARIFS }}
+    default_title: Offre
+  manage_cancelation_pending_notification:
     default_body: |
       <p>Bonjour</p>
 
-      <p>Vous venez d'initier une demande de location pour {{ booking.home.name }}.
-      Veuillez cliquer sur le lien ci-dessous pour confirmer votre adresse e-mail et finaliser votre demande de location.</p>
+      <p>La réservation {{ booking.ref }} est annulée</p>
 
-      <p><a href="{{booking.links.edit}}">{{booking.links.edit}}</a></p>
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Entrepôt : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+      </ul>
+
+      <p><a href="{{booking.links.manage}}">Gérer la réservation</a></p>
+    default_title: Annulation de la réservation {{ booking.ref }}
+  manage_cancelled_request_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>La demande de réservation {{ booking.ref }} a été annulée par le locataire ou l'intermédiaire.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Entrepôt : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+      </ul>
+
+      <p><a href="{{booking.links.manage}}">Gérer la réservation</a></p>
+    default_title: Annulation Demande de réservation {{ booking.ref }}
+  manage_contract_signed_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>Le locataire de la réservation {{booking.ref}} a mis en ligne un contrat signé. Veuillez vérifier qu'il est correct.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de la réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Entrepôt : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+      </ul>
+
+      <p><a href="{{booking.links.manage}}">Gérer la réservation</a></p>
+    default_title: Recevoir le contrat signé
+  manage_declined_request_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>La demande de réservation {{ booking.ref }} a expiré ou a été annulée par l'administration.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Entrepôt : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+      </ul>
+
+      <p><a href="{{booking.links.manage}}">Gérer la réservation</a></p>
+    default_title: Annulation de la demande de réservation {{ booking.ref }}
+  manage_definitive_request_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>La demande de réservation {{ booking.ref }} pour l'entrepôt <strong>{{ booking.home.name }}</strong> est désormais définitive.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Entrepôt : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : du <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+      </ul>
+
+      <p><a href="{{booking.links.manage}}">Gérer la réservation</a></p>
+    default_title: Demande de location {{ booking.ref }} définitive
+  manage_expired_request_notification:
+    default_body: "<p>Bonjour</p>\n\n<p>Le délai de la demande de réservation pour {{ booking.home.name }} a expiré et celle-ci a été annulée.</p> \n\n<p><strong>Détails de la réservation</strong></p>\n\n<ul>\n  <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>\n  <li>Entrepôt : <strong>{{ booking.home.name }}</strong></li>\n  <li>Réservation : du <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>\n  <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>\n  <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>\n  <li>Remarques : <strong>{{ booking.remarks }}</strong></li>\n</ul>\n\n<p><a href=\"{{booking.links.manage}}\">Gérer la réservation</a></p>\n"
+    default_title: La demande de réservation {{ booking.ref }} a expiré
   manage_new_booking_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>Nous avons reçu une nouvelle demande de réservation pour <strong>{{ booking.home.name }}</strong>.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Entrepôt : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : du <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+      </ul>
+
+      <p><a href="{{booking.links.manage}}">Gérer la réservation</a></p>
     default_title: Nouvelle demande de location
+  notification_footer:
+    default_body: ''
+    default_title: ''
   open_booking_agent_request_notification:
+    default_body: |
+      <p>Cher intermédiaire</p>
+
+      <p>Nous accusons réception de votre demande de réservation pour {{ booking.home.name }}.</p>
+
+      <ul>
+        <li>Notre référence : {{ booking.ref }}</li>
+        <li>Votre référence : {{ booking.agent_booking.booking_agent_ref }}</li>
+        <li>Maison de vacances : {{booking.home.name}}</li>
+        <li>Période de séjour : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Date limite : {{ booking.deadline | datetime_format }}</li>
+      </ul>
+
+      <p><a href="{{booking.agent_booking.links.edit}}">{{booking.agent_booking.links.edit}}</a></p>
     default_title: Confirmation de votre demande de location
   open_request_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Nous accusons réception de votre demande de réservation pour {{ booking.home.name }}.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Remarques : {{ booking.remarks }}</li>
+      </ul>
+
+      <p>Votre demande est en cours de traitement. Notre gestionnaire de résidence vous contactera sous peu.</p>
+
+      <p><a href="{{booking.links.show}}">{{booking.links.show}}</a></p>
     default_title: Confirmation de votre demande de location
-  booking_agent_request_notification:
-    default_title: Confirmation de ta demande de transmission
+  operator_cancelation_pending_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>La réservation {{ booking.ref }} dans le gîte <strong>{{ booking.home.name }}</strong> n'aura pas lieu.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de la réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Gîte : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+      </ul>
+
+      <p><a href="{{booking.links.manage}}">Gérer la réservation</a></p>
+    default_title: Location annulée
+  operator_contract_signed_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>Le contrat relatif à la réservation {{ booking.ref }} dans le foyer <strong>{{ booking.home.name }}</strong> a été signé.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Foyer : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : du <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+      </ul>
+
+      <p><a href="{{booking.links.manage}}">Gérer la réservation</a></p>
+    default_title: Recevoir le contrat signé
+  operator_email_contract_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>Le contrat relatif à la réservation {{ booking.ref }} pour l'entrepôt <strong>{{ booking.home.name }}</strong> a été envoyé.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Entrepôt : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+        <li>Remise des clés : <strong>{{ booking.operator_responsibilities.home_handover.operator.name }}</strong>, {{ booking.operator_responsibilities.home_handover.operator.contact_info }}</li>
+        <li>Restitution du logement : <strong>{{ booking.operator_responsibilities.home_return.operator.name }}</strong>, {{ booking.operator_responsibilities.home_return.operator.contact_info }}</li>
+      </ul>
+
+      <p><strong>Personne de contact</strong></p>
+
+      <p>
+        {{ booking.tenant.full_name }}<br />
+        <a href="mailto:{{booking.tenant.email}}">{{ booking.tenant.email }}</a><br />
+        <a href="tel:{{booking.tenant.phone}}">{{ booking.tenant.phone }}</a><br />
+      </p>
+    default_title: Contrat/facture d'acompte envoyé(e)
+  operator_email_invoice_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>Une facture relative à la réservation {{ booking.ref }} pour l'entrepôt <strong>{{ booking.home.name }}</strong> a été envoyée.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Garde-meuble : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+        <li>Remise des clés : <strong>{{ booking.operator_responsibilities.home_handover.operator.name }}</strong>, {{ booking.operator_responsibilities.home_handover.operator.contact_info }}</li>
+        <li>Restitution du logement : <strong>{{ booking.operator_responsibilities.home_return.operator.name }}</strong>, {{ booking.operator_responsibilities.home_return.operator.contact_info }}</li>
+      </ul>
+
+      <p><strong>Personne de contact</strong></p>
+
+      <p>
+        {{ booking.tenant.full_name }}<br />
+        <a href="mailto:{{booking.tenant.email}}">{{ booking.tenant.email }}</a><br />
+        <a href="tel:{{booking.tenant.phone}}">{{ booking.tenant.phone }}</a><br />
+      </p>
+    default_title: Facture envoyée
+  operator_payment_confirmation_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>Un paiement d'un montant de {{ payment.amount | currency }} correspondant à la facture {{ payment.invoice.ref }} a été reçu.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Entrepôt : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : du <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+      </ul>
+
+      <p><a href="{{booking.links.manage}}">Gérer la réservation</a></p>
+    default_title: Recevoir le contrat signé
+  operator_upcoming_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>Les démarches préalables à la réservation {{ booking.ref }} pour l'entrepôt <strong>{{ booking.home.name }}</strong> sont terminées</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Entrepôt : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+      </ul>
+
+      <p><strong>Personne à contacter</strong></p>
+
+      <p>
+        {{ booking.tenant.full_name }}<br />
+        <a href="mailto:{{booking.tenant.email}}">{{ booking.tenant.email }}</a><br />
+        <a href="tel:{{booking.tenant.phone}}">{{ booking.tenant.phone }}</a><br />
+      </p>
+    default_title: Location
+  operator_upcoming_soon_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>La réservation {{ booking.ref }} pour l'entrepôt <strong>{{ booking.home.name }}</strong> aura lieu prochainement</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : <strong>{{ booking.ref }}</strong></li>
+        <li>Entrepôt : <strong>{{ booking.home.name }}</strong></li>
+        <li>Réservation : <strong>{{ booking.begins_at | datetime_format }}</strong> au <strong>{{ booking.ends_at | datetime_format }}</strong></li>
+        <li>Organisation : <strong>{{ booking.tenant_organisation }}</strong></li>
+        <li>Motif de la location : <strong>{{ booking.category.title }} : {{ booking.purpose_description }}</strong></li>
+        <li>Remarques : <strong>{{ booking.remarks }}</strong></li>
+        <li>Remise des clés : <strong>{{ booking.operator_responsibilities.home_handover.operator.name }}</strong>, {{ booking.operator_responsibilities.home_handover.operator.contact_info }}</li>
+        <li>Restitution du logement : <strong>{{ booking.operator_responsibilities.home_return.operator.name }}</strong>, {{ booking.operator_responsibilities.home_return.operator.contact_info }}</li>
+      </ul>
+
+      <p><strong>Personne de contact</strong></p>
+
+      <p>
+        {{ booking.tenant.full_name }}<br />
+        <a href="mailto:{{booking.tenant.email}}">{{ booking.tenant.email }}</a><br />
+        <a href="tel:{{booking.tenant.phone}}">{{ booking.tenant.phone }}</a><br />
+      </p>
+    default_title: Location prochaine
+  overdue_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation_name }}</p>
+      <p>Nous t'avons envoyé le contrat de location du local scout il y a quelques jours. À ce jour, nous n'avons toujours pas reçu le
+        contrat signé et/ou l'acompte. Nous te prions de bien vouloir régler cela dans les prochains jours
+       . Ce n'est qu'alors que ta réservation sera valide.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Local de camp : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.purpose_description }}</li>
+        <li>Remarques : {{ booking.remarks }}</li>
+        <li>Détails du paiement : {{ organisation.payment_information }}</li>
+      </ul>
+    default_title: Contrat en retard
+  overdue_request_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Tu as récemment effectué une réservation provisoire pour {{ booking.home.name }}. Nous te donnons encore jusqu’au {{ booking.deadline.at | datetime_format }} pour prolonger ta réservation ou la confirmer définitivement. Si elle n’est pas prolongée dans ce délai, elle sera annulée et la maison des scouts sera à nouveau disponible. Pour cela, clique sur le lien ci-dessous.</p>
+
+      <p><a href="{{booking.links.show}}">{{booking.links.show}}</a></p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Maison de camp : {{booking.home.name}}</li>
+        <li>Réservation : {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Objet de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Remarques : {{ booking.remarks }}</li>
+      </ul>
+    default_title: Demande en retard
+  past_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Merci beaucoup de votre visite chez nous.</p>
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de la réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Remarques : {{ booking.remarks }}</li>
+      </ul>
+    default_title: Location prochaine
+  payment_confirmation_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Nous avons bien reçu et comptabilisé votre versement d'un montant de {{ payment.amount | currency }} le {{ payment.paid_at | date_format }}. Merci beaucoup.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de la réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Remarques : {{ booking.remarks }}</li>
+      </ul>
+    default_title: Réception du paiement
+  payment_overdue_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Nous t'avons envoyé il y a quelque temps la facture correspondant à ta réservation. Le délai de paiement de 10 jours est désormais écoulé, mais nous n'avons toujours pas reçu ton paiement. Merci de régler cette facture en souffrance dans les prochains jours.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de la réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+      </ul>
+
+      {{ booking.organisation.payment_information }}</p>
+    default_title: Rappel de paiement pour ta facture Pfadihaus
   provisional_request_notification:
-    default_title: Réservation provisoire confirmée
     default_body: |
       <p>{{ booking.tenant.salutation }}</p>
 
@@ -60,54 +781,8 @@ fr:
         <li>Objet de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
         <li>Remarques : {{ booking.remarks }}</li>
       </ul>
-  overdue_request_notification:
-    default_title: Demande en retard
-  definitive_request_notification:
-    default_title: Réservation définitive confirmée
-  manage_definitive_request_notification:
-    default_title: Demande de location {{ booking.ref }} définitive
-  awaiting_tenant_notification:
-    default_title: Informations s'il vous plaît
-  booking_agent_request_accepted_notification:
-    default_title: Demande de transmission acceptée
-  overdue_notification:
-    default_title: Contrat en retard
-  upcoming_notification:
-    default_title: Acompte et contrat signé reçus
-  operator_upcoming_notification:
-    default_title: Location
-  upcoming_soon_notification:
-    default_title: Dernières informations sur votre visite au {{booking.home.name}}
-  operator_upcoming_soon_notification:
-    default_title: Location prochaine
-  past_notification:
-    default_title: Location prochaine
-  payment_overdue_notification:
-    default_title: Rappel de paiement pour ta facture Pfadihaus
-  completed_notification:
-    default_title: Réservation terminée
-  contract_text:
-    default_title: Contrat
-    default_body: |
-      <h2>Contrat</h2>
-
-      <p>(veuillez adapter le modèle de contrat)</p>
-
-      {{ tarifs_table_placeholder }}
-  payment_confirmation_notification:
-    default_title: Réception du paiement
-  operator_payment_confirmation_notification:
-    default_title: Recevoir le contrat signé
-  invoices_deposit_text:
-    default_title: Acompte
-  invoices_invoice_text:
-    default_title: Facture
-  invoices_offer_text:
-    default_title: Offre
-  invoices_late_notice_text:
-    default_title: Rappel
+    default_title: Réservation provisoire confirmée
   text_payment_info_text:
-    default_title: Informations sur le paiement
     default_body: |
       <p><strong>Numéro de compte</strong>:
       {{ payment_info.esr_beneficiary_account }}</p>
@@ -123,3 +798,68 @@ fr:
 
       <p><strong>Motif du paiement</strong>:
       {{ payment_info.booking_ref }}</p>
+    default_title: Informations sur le paiement
+  unconfirmed_request_notification:
+    default_body: |
+      <p>Bonjour</p>
+
+      <p>Vous venez d'initier une demande de location pour {{ booking.home.name }}.
+      Veuillez cliquer sur le lien ci-dessous pour confirmer votre adresse e-mail et finaliser votre demande de location.</p>
+
+      <p><a href="{{booking.links.edit}}">{{booking.links.edit}}</a></p>
+    default_title: Confirmer votre adresse e-mail !
+  upcoming_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Nous avons bien reçu tous les documents nécessaires à ta réservation. Plus rien ne s'oppose donc à la tenue de ton événement. Nous te souhaitons, ainsi qu'à ton groupe, un agréable séjour dans notre local scout.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Local : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+      </ul>
+    default_title: Acompte et contrat signé reçus
+  upcoming_soon_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Ton événement aura lieu prochainement dans notre local scout. Nous te souhaitons, ainsi qu'à ton groupe, un agréable séjour dans notre local scout.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Local : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Remise des clés : <strong>{{ booking.operator_responsibilities.home_handover.operator.name }}</strong>, {{ booking.operator_responsibilities.home_handover.operator.contact_info }}</li>
+        <li>Restitution du logement : <strong>{{ booking.operator_responsibilities.home_return.operator.name }}</strong>, {{ booking.operator_responsibilities.home_return.operator.contact_info }}</li>
+      </ul>
+
+      <p>Veuillez convenir en temps utile de la date de prise en charge avec le gardien.</p>
+    default_title: Dernières informations sur votre visite au {{booking.home.name}}
+  waitlisted_request_notification:
+    default_body: |
+      <p>{{ booking.tenant.salutation }}</p>
+
+      <p>Nous avons inscrit votre demande de réservation pour {{ booking.home.name }} sur la liste d'attente. Nous vous tiendrons informé dès qu'il y aura du nouveau.</p>
+
+      <p><strong>Détails de la réservation</strong></p>
+
+      <ul>
+        <li>Référence de réservation : {{ booking.ref }}</li>
+        <li>Entrepôt : {{booking.home.name}}</li>
+        <li>Réservation : du {{ booking.begins_at | datetime_format }} au {{ booking.ends_at | datetime_format }}</li>
+        <li>Organisation : {{ booking.tenant_organisation }}</li>
+        <li>Motif de la location : {{ booking.category.title }} : {{ booking.purpose_description }}</li>
+        <li>Remarques : {{ booking.remarks }}</li>
+      </ul>
+
+      <p><a href="{{booking.links.show}}">{{booking.links.show}}</a></p>
+    default_title: Demande de réservation sur la liste d'attente
