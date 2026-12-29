@@ -3,10 +3,10 @@
 module Manage
   class RichTextTemplateSerializer < ApplicationSerializer
     identifier :id
-    fields :key, :title_i18n, :body_i18n
+    fields :key
 
     view :export do
-      include_view :default
+      fields :title_i18n, :body_i18n
     end
   end
 end

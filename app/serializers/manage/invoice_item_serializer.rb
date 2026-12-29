@@ -24,7 +24,6 @@ module Manage
     end
 
     view :with_errors do
-      include_view :default
       field :errors
     end
   end
