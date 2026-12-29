@@ -45,6 +45,7 @@ module Ability
       can(:manage, Tarif, organisation:)
       can(:manage, VatCategory, organisation:)
       can(:manage, JournalEntryBatch, invoice: { booking: { organisation: } })
+      can(:manage, RichTextTemplate, organisation:)
       can(:new, JournalEntryBatch)
     end
 
@@ -66,7 +67,6 @@ module Ability
       can(:manage, Payment, booking: { organisation: })
       can(:manage, Tenant, organisation:)
       can(:manage, Usage, booking: { organisation: })
-      can(:manage, RichTextTemplate, organisation:)
       can(:read, PlanBBackup, organisation:)
       can(:read, JournalEntryBatch, invoice: { booking: { organisation: } })
     end
