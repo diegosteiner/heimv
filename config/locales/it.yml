@@ -673,6 +673,7 @@ it:
           booking_agent: Mediatore
           home_handover:
           home_return:
+          resident:
           tenant: Inquilino
       occupancy:
         conflict_type:
@@ -689,6 +690,7 @@ it:
           billing: Verrechnung
           home_handover: Consegna della casa
           home_return: Ripresa della casa
+          resident:
       organisation_user:
         role:
           admin: Administration
