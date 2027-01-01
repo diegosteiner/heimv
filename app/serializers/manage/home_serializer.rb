@@ -6,8 +6,6 @@ module Manage
 
     view :export do
       fields :discarded_at, :occupiable, :home_id
-
-      include_view :default
     end
   end
 end

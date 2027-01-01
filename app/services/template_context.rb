@@ -20,7 +20,8 @@ class TemplateContext
     BookingQuestionResponse => Public::BookingQuestionResponseSerializer,
     MeterReadingPeriod => Manage::MeterReadingPeriodSerializer,
     VatCategory => Public::VatCategorySerializer,
-    Address => Public::AddressSerializer
+    Address => Public::AddressSerializer,
+    Notification => Manage::NotificationSerializer
   }.freeze
 
   def initialize(context)

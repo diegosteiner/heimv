@@ -39,8 +39,8 @@ module BookingActions
 
     def notify_tenant(invoices)
       context = { invoice: invoices.one? ? invoices.first : nil, invoices: }
-      MailTemplate.use!(:email_invoice_notification, booking,
-                        to: :tenant, cc: booking.invoice_cc, context:).tap do |mail|
+      MailTemplate.use(:email_invoice_notification, booking, to: :tenant, cc: booking.invoice_cc,
+                                                             context:)&.tap do |mail|
         mail.attach(invoices)
         mail.save!
         invoices.find_each { it.update!(sent_with_notification: mail) }

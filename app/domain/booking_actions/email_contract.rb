@@ -53,7 +53,7 @@ module BookingActions
     def notify_tenant(deposits, offers)
       context = { contract:, deposit: deposits.one? ? deposits.first : nil, deposits:,
                   offer: offers.one? ? offers.first : nil, offers: }
-      MailTemplate.use!(:email_contract_notification, booking, to: :tenant, context:) do |mail|
+      MailTemplate.use(:email_contract_notification, booking, to: :tenant, context:)&.tap do |mail|
         mail.attach :contract, deposits, offers
         mail.save!
         deposits&.find_each { it.update!(sent_with_notification: mail) }

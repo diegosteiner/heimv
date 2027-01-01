@@ -30,7 +30,7 @@ module BookingStates
       booking.create_deadline(at: :awaiting_tenant_deadline,
                               postponable_for: booking.organisation.deadline_settings.deadline_postponable_for,
                               remarks: booking.booking_state.t(:label))
-      MailTemplate.use!(:awaiting_tenant_notification, booking, to: :tenant, &:autodeliver!)
+      MailTemplate.use(:awaiting_tenant_notification, booking, to: :tenant, &:autodeliver!)
       next if booking.agent_booking.blank?
 
       MailTemplate.use(:booking_agent_request_accepted_notification, booking, to: :booking_agent, &:autodeliver!)

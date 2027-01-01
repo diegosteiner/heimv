@@ -23,7 +23,7 @@ RSpec.describe DesignatedDocument do
   let(:organisation) { create(:organisation) }
   let(:home) { create(:home, organisation:) }
   let(:document) { build(:designated_document, organisation:) }
-  let(:file) { Rack::Test::UploadedFile.new(Rails.root.join('spec/fixtures/designated_document.txt'), 'text/plain') }
+  let(:file) { Rack::Test::UploadedFile.new(file_fixture('designated_document.txt'), 'text/plain') }
 
   describe '#designation' do
     it 'is undesigneted by default' do

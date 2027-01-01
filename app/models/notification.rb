@@ -106,7 +106,7 @@ class Notification < ApplicationRecord
   end
 
   def footer
-    organisation.rich_text_templates.enabled.by_key(:notification_footer)
+    organisation.rich_text_templates.enabled.use(:notification_footer)
                 &.interpolate({ organisation: }, locale:)&.body
   end
 

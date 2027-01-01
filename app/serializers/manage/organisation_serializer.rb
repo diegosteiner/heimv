@@ -40,10 +40,8 @@ module Manage
     end
 
     view :export do
-      include_view :default
-
       association :booking_categories, blueprint: BookingCategorySerializer, view: :export
-      association :rich_text_templates, blueprint: RichTextTemplateSerializer # , view: :export
+      association :rich_text_templates, blueprint: RichTextTemplateSerializer, view: :export
       # association :designated_documents, blueprint: DesignatedDocumentSerializer # , view: :export
       # association :tarifs, blueprint: TarifSerializer # , view: :export
       # association :booking_questions, blueprint: Public::BookingQuestionSerializer # , view: :export

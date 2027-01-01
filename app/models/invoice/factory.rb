@@ -58,7 +58,7 @@ class Invoice
 
     def text_from_template(invoice)
       key = "#{invoice.model_name.param_key}_text"
-      invoice.organisation.rich_text_templates.enabled.by_key(key)
+      invoice.organisation.rich_text_templates.enabled.use(key)
              &.interpolate(template_context(invoice), locale: invoice.locale)
              &.body
     end

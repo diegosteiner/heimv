@@ -52,14 +52,15 @@ describe 'Usage', :devise do
     end
 
     submit_form
+    sleep 1
     expect(page).to have_text I18n.t('flash.actions.update.notice', resource_name: Usage.model_name.human)
 
     total = booking.usages.reload.to_a.sum(&:price)
-    if total == 1050
-      expect(total).to eq(1050.0)
-    else
-      binding.irb # rubocop:disable Lint/Debugger
-    end
+    expect(total).to eq(1050.0)
+    # if total == 1050
+    # else
+    #   binding.irb
+    # end
   end
 
   def find_usage_form_field(usage, field, detail = nil)

@@ -222,8 +222,8 @@ fr:
         one: Paiement à l'arrivée
         other: Paiements à l'arrivée
       payment_infos/qr_bill:
-        one: Facture QR (expérimentale)
-        other: Factures QR (expérimentales)
+        one: Facture QR
+        other: Factures QR
       payment_infos/refund:
         one: Note de crédit
         other:
@@ -320,7 +320,7 @@ fr:
         title: Désignation
       contract:
         confirmed_at: Contrat renvoyé, confirmé le
-        issuer: Propriétaire
+        issuer: Bailleur
         locale: Langue
         pdf: PDF
         sent_at: Contrat envoyé le
@@ -673,6 +673,7 @@ fr:
           booking_agent: Intermédiaire
           home_handover: Gardien - remise d’hébergement
           home_return: Gardien - Ouverture d’hébergement
+          resident:
           tenant: Locataire
       occupancy:
         conflict_type:
@@ -689,6 +690,7 @@ fr:
           billing: Facturation
           home_handover: Remise des locaux
           home_return: Reddition des locaux
+          resident:
       organisation_user:
         role:
           admin: Admin

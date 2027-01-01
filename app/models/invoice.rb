@@ -37,7 +37,7 @@ class Invoice < ApplicationRecord
   include Discard::Model
   include StoreModel::NestedAttributes
 
-  locale_enum default: I18n.locale
+  locale_enum
   enum :status, { draft: 0, outstanding: 1, paid: 2, refund: 3, void: 4 }
   delegate :currency, to: :organisation
 
