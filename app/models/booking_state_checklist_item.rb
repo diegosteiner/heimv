@@ -79,7 +79,7 @@ class BookingStateChecklistItem
     end,
 
     offer_created: lambda do |booking|
-      return if booking.organisation.rich_text_templates.enabled.by_key(:invoices_offer_text).blank?
+      return if booking.organisation.rich_text_templates.enabled.use(:invoices_offer_text).blank?
 
       checked = Invoices::Offer.of(booking).kept.exists?
       url = if checked

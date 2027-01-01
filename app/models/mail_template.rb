@@ -44,13 +44,13 @@ class MailTemplate < RichTextTemplate
     def enabled?(key, booking)
       raise RichTextTemplate::InvalidDefinition unless definitions.key?(key)
 
-      booking.organisation.rich_text_templates.where(type: to_s).by_key!(key)&.enabled
+      booking.organisation.rich_text_templates.where(type: to_s).use!(key)&.enabled
     end
 
     def use!(key, booking, **, &)
       raise RichTextTemplate::InvalidDefinition unless definitions.key?(key)
 
-      template = booking.organisation.rich_text_templates.where(type: to_s).by_key!(key)
+      template = booking.organisation.rich_text_templates.where(type: to_s).use!(key)
       raise RichTextTemplate::NoTemplate unless template.enabled
 
       template.use(booking, **, &)

@@ -45,17 +45,15 @@ class RichTextTemplate < ApplicationRecord
   end
 
   class << self
-    def by_key!(key)
+    def use!(key)
       where(key:).take!
     rescue ActiveRecord::RecordNotFound
       raise NoTemplate, "No template found for key '#{key}'"
     end
 
-    def by_key(key)
-      by_key!(key)
-      # rescue ActiveRecord::RecordNotFound => e
-      #   Rails.logger.warn(e.message)
-    rescue NoTemplate
+    def use(key)
+      where(key:, enabled: true).take!
+    rescue ActiveRecord::RecordNotFound
       nil
     end
 
@@ -89,7 +87,6 @@ class RichTextTemplate < ApplicationRecord
   scope :enabled, -> { where(enabled: true) }
 
   validates :key, uniqueness: { scope: %i[key organisation_id] }
-  validates :enabled, presence: true, if: -> { definition && !definition[:optional] }
   validate { errors.add(:key, :invalid) if key && !self.class.template_key_valid?(key.to_sym) }
   validate do
     body_i18n.each do |locale, body|

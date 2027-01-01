@@ -23,7 +23,7 @@ module PaymentInfos
     protected
 
     def rich_text_template
-      @rich_text_template ||= organisation.rich_text_templates.enabled.by_key(:text_payment_info_text)
+      @rich_text_template ||= organisation.rich_text_templates.enabled.use(:text_payment_info_text)
     end
   end
 end

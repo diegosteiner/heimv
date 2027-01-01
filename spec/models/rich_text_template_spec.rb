@@ -23,13 +23,13 @@ RSpec.describe RichTextTemplate do
     allow(described_class).to receive(:template_key_valid?).and_return(true)
   end
 
-  describe 'by_key' do
+  describe 'use' do
     let(:key) { :test }
     let(:template) { create(:rich_text_template, key:) }
     let(:organisation) { template.organisation }
 
     it do
-      expect(organisation.rich_text_templates.by_key(key)).to eq(template)
+      expect(organisation.rich_text_templates.use(key)).to eq(template)
     end
   end
 

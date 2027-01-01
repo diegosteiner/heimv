@@ -19,7 +19,7 @@ class Contract
     def rich_text_template_body(contract)
       context = { booking: contract.booking, organisation: contract.booking.organisation,
                   contract:, costs: CostEstimation.new(contract.booking) }
-      contract.organisation.rich_text_templates.enabled.by_key(:contract_text)
+      contract.organisation.rich_text_templates.enabled.use(:contract_text)
               &.interpolate(context, locale: contract.locale)
               &.body
     end

@@ -34,7 +34,7 @@ module BookingActions
 
     def notify_tenant(offer)
       context = { offer: }
-      MailTemplate.use!(:email_offer_notification, booking, to: :tenant, context:).tap do |mail|
+      MailTemplate.use(:email_offer_notification, booking, to: :tenant, context:)&.tap do |mail|
         mail.attach(offer)
         mail.save!
         offer.update!(sent_at: Time.zone.now)
