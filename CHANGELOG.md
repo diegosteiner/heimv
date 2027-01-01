@@ -1,5 +1,13 @@
 # Changelog
 
+## 27.1.1
+
+Released 01.01.2026 🎉
+
+- Feature: Add FR translations of mail templates
+- Fix: Allow disabling all rich text templates
+- Fix: Remove edit permissions from managers
+
 ## 26.12.1
 
 Released 08.12.2026
