@@ -320,7 +320,7 @@ it:
         title: Nome
       contract:
         confirmed_at:
-        issuer: Proprietario
+        issuer: Locatore
         locale: Lingua
         pdf: PDF
         sent_at: Data del contratto

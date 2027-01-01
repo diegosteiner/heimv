@@ -320,7 +320,7 @@ fr:
         title: Désignation
       contract:
         confirmed_at: Contrat renvoyé, confirmé le
-        issuer: Propriétaire
+        issuer: Bailleur
         locale: Langue
         pdf: PDF
         sent_at: Contrat envoyé le

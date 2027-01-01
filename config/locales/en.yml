@@ -312,7 +312,7 @@ en:
         validating_conditions: Kriterien der Gültigkeit
       contract:
         confirmed_at: Retournierter Vertrag bestätigt am
-        issuer: Vermieter
+        issuer: Landlord
         locale: Sprache
         pdf: PDF
         sent_at: Vertragsdatum
